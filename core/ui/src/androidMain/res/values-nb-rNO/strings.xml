@@ -780,6 +780,7 @@
     <string name="carbs_type_cake">Søte bakverk og gjærbakst, pasta, asiatisk mat med høyt innhold av karbohydrater og fett, dumplings, frokostblandinger, korngrøt, honning, syltetøy</string>
     <string name="carbs_type_pizza">Pizza, lasagne, hamburgere, pommes frites, bakte poteter, chips og lignende snacks</string>
     <string name="wizard_total">Totalt</string>
+    <string name="wizard_new_iob">Ny IOB: %1$s</string>
     <string name="wizard_carb_time">Karbotid</string>
     <string name="carb_time_now">Nå</string>
     <string name="change">Endre</string>
