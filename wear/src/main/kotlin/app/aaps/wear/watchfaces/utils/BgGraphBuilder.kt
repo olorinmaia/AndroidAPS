@@ -215,8 +215,10 @@ class BgGraphBuilder(
         for ((startTime, endTime, amount) in basalWatchDataList) {
             if (endTime > startingTime) {
                 val begin = max(startingTime, startTime)
+                // The phone sends the basal on past now; the chart's viewport follows its data, so the end is cut here
+                val end = min(endingTime, endTime)
                 pointValues.add(PointValue(fuzz(begin), offset + (factor * amount).toFloat()))
-                pointValues.add(PointValue(fuzz(endTime), offset + (factor * amount).toFloat()))
+                pointValues.add(PointValue(fuzz(end), offset + (factor * amount).toFloat()))
             }
         }
         return Line(pointValues).also { basalLine ->
@@ -337,10 +339,12 @@ class BgGraphBuilder(
     private fun tempValuesLine(twd: EventData.TreatmentData.TempBasal, offset: Float, factor: Double, isHighlightLine: Boolean, strokeWidth: Int): Line {
         val lineValues: MutableList<PointValue> = ArrayList()
         val begin = max(startingTime, twd.startTime)
+        // The phone sends a running temp on to its planned end; the chart's viewport follows its data, so the end is cut here
+        val end = min(endingTime, twd.endTime)
         lineValues.add(PointValue(fuzz(begin), offset + (factor * twd.startBasal).toFloat()))
         lineValues.add(PointValue(fuzz(begin), offset + (factor * twd.amount).toFloat()))
-        lineValues.add(PointValue(fuzz(twd.endTime), offset + (factor * twd.amount).toFloat()))
-        lineValues.add(PointValue(fuzz(twd.endTime), offset + (factor * twd.endBasal).toFloat()))
+        lineValues.add(PointValue(fuzz(end), offset + (factor * twd.amount).toFloat()))
+        lineValues.add(PointValue(fuzz(end), offset + (factor * twd.endBasal).toFloat()))
         return Line(lineValues).also { valueLine ->
             valueLine.setHasPoints(false)
             if (isHighlightLine) {
