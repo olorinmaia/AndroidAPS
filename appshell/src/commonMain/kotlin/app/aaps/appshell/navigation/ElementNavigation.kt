@@ -90,7 +90,8 @@ class ElementNavigator(
 
         val minLevel = elementType.protection
         if (minLevel == ProtectionCheck.Protection.NONE) {
-            go(ScreenMode.EDIT)
+            // Personal build: the temp target screen opens without a prompt, but only to activate, not to edit presets
+            go(if (elementType == ElementType.TEMP_TARGET_MANAGEMENT) ScreenMode.PLAY else ScreenMode.EDIT)
             return
         }
         protectionCheck.requestAuthorization(minLevel) { result ->

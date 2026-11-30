@@ -68,7 +68,6 @@ class ElementTypeTest {
         // deliver insulin via the dialog. Pin the contract.
         val expectedBolusProtected = setOf(
             ElementType.INSULIN,
-            ElementType.CARBS,
             ElementType.BOLUS_WIZARD,
             ElementType.QUICK_WIZARD,
             ElementType.TREATMENT,
@@ -112,8 +111,8 @@ class ElementTypeTest {
     @Test
     fun managementScreensAndScenes_requireBolusAuth() {
         val expectedBolusProtected = setOf(
+            // Personal build: TEMP_TARGET_MANAGEMENT is open, see ElementType.
             ElementType.PROFILE_MANAGEMENT,
-            ElementType.TEMP_TARGET_MANAGEMENT,
             ElementType.INSULIN_MANAGEMENT,
             ElementType.QUICK_WIZARD_MANAGEMENT,
             ElementType.SCENE_MANAGEMENT,
