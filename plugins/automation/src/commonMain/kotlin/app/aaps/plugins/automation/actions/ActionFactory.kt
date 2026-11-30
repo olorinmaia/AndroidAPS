@@ -69,7 +69,7 @@ class ActionFactory(
         actionNotification(), actionProfileSwitch(), actionProfileSwitchPercent(), actionRunAutotune(),
         actionRunScene(), actionSendSMS(), actionSettingsExport(), actionSMBChange(), actionSmoothingChange(),
         actionSMBMaxMinutesChange(), actionUAMSMBMaxMinutesChange(),
-        actionStartTempTarget(), actionStopProcessing(), actionStopTempTarget()
+        actionStartTempTarget(), actionStopProcessing(), actionStopScene(), actionStopTempTarget()
     )
 
     fun actionAlarm() = ActionAlarm(aapsLogger, rh, pumpEnactResultProvider, rxBus, dateUtil, reminderScheduler, config)
@@ -96,6 +96,7 @@ class ActionFactory(
     fun actionUAMSMBMaxMinutesChange() = ActionUAMSMBMaxMinutesChange(aapsLogger, rh, pumpEnactResultProvider, preferences)
     fun actionStartTempTarget() = ActionStartTempTarget(aapsLogger, rh, pumpEnactResultProvider, activePlugin, persistenceLayer, profileFunction, dateUtil, profileUtil, triggerDeps)
     fun actionStopProcessing() = ActionStopProcessing(aapsLogger, rh, pumpEnactResultProvider)
+    fun actionStopScene() = ActionStopScene(aapsLogger, rh, pumpEnactResultProvider, sceneApi, sceneIconResolver, triggerDeps)
     fun actionStopTempTarget() = ActionStopTempTarget(aapsLogger, rh, pumpEnactResultProvider, persistenceLayer, dateUtil)
 
     /**
@@ -122,6 +123,7 @@ class ActionFactory(
             ActionSendSMS::class.simpleName              -> actionSendSMS()
             ActionStartTempTarget::class.simpleName      -> actionStartTempTarget()
             ActionStopProcessing::class.simpleName       -> actionStopProcessing()
+            ActionStopScene::class.simpleName            -> actionStopScene()
             ActionStopTempTarget::class.simpleName       -> actionStopTempTarget()
             else                                             -> null
         }

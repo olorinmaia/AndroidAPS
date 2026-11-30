@@ -43,6 +43,7 @@ import app.aaps.plugins.automation.actions.ActionSettingsExport
 import app.aaps.plugins.automation.actions.ActionSmoothingChange
 import app.aaps.plugins.automation.actions.ActionStartTempTarget
 import app.aaps.plugins.automation.actions.ActionStopProcessing
+import app.aaps.plugins.automation.actions.ActionStopScene
 import app.aaps.plugins.automation.actions.ActionStopTempTarget
 import app.aaps.plugins.automation.actions.ActionUAMSMBMaxMinutesChange
 import app.aaps.plugins.automation.compose.iconColor
@@ -73,6 +74,7 @@ private fun actionCategoryOf(cls: KClass<*>): ActionCategory = when (cls) {
     ActionRunAutotune::class -> ActionCategory.Loop
 
     ActionRunScene::class,
+    ActionStopScene::class,
     ActionEnableScene::class,
     ActionDisableScene::class -> ActionCategory.Scenes
 

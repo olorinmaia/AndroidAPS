@@ -733,6 +733,7 @@ class AutomationRuntime(
             actionFactory.actionSMBMaxMinutesChange(),
             actionFactory.actionUAMSMBMaxMinutesChange(),
             actionFactory.actionRunScene(),
+            actionFactory.actionStopScene(),
             actionFactory.actionEnableScene(),
             actionFactory.actionDisableScene()
         )
