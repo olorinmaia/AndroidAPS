@@ -774,8 +774,11 @@ fun rememberIobLineStyles(): IobLineStyles {
 // COB line
 // =========================================================================
 
-/** The size of a COB failover dot on the COB line, as it was before the treatment belt showed the failover. */
-private val COB_FAILOVER_DOT_SIZE = 6.dp
+/**
+ * The size of a COB failover dot on the COB line. The same as a dot on the treatment belt: the 6 dp of
+ * the old COB graph was too heavy on the thinner line of today.
+ */
+private val COB_FAILOVER_DOT_SIZE = 4.dp
 
 /** The lines of the COB series: the COB line, and the failover dots that can sit on it. */
 data class CobLineStyles(
