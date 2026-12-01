@@ -248,11 +248,12 @@ fun BgGraphCompose(
     val targetLineColor = MaterialTheme.colorScheme.onSurfaceVariant
     val activityColor = AapsTheme.elementColors.activity
     val insulinColor = AapsTheme.elementColors.insulin
-    // Basal and SMBs are insulin too: the same colour as a bolus. Both are weaker: the basal line runs the
-    // whole width of the graph, and the SMBs come every few minutes, so at full colour they would compete
-    // with the curve and the bolus. Together they read as one quiet strip of what the loop did.
+    // Basal and SMBs are insulin too: the same colour as a bolus. The basal is weaker: its line runs the
+    // whole width of the graph, so at full colour it would compete with the curve and the bolus.
     val basalColor = insulinColor.copy(alpha = SECOND_TIER_ALPHA)
-    val smbColor = insulinColor.copy(alpha = SECOND_TIER_ALPHA)
+    // Personal: the SMBs at full colour. At the basal tone they were see-through, the basal line showed
+    // through them, and they were hard to tell from the basal they stand on.
+    val smbColor = insulinColor
     val carbsColor = AapsTheme.elementColors.carbs
     val bgCheckColor = AapsTheme.elementColors.bgCheck
 
@@ -482,8 +483,8 @@ fun BgGraphCompose(
 
     val treatmentLines = remember(insulinColor, smbColor, carbsColor, bgCheckColor, bgCheckPainter) {
         buildList {
-            // SMBs stand on the bottom edge, as they stood on the zero line of the IOB graph, in the
-            // basal tone so they read as one strip with it
+            // SMBs stand on the bottom edge, as they stood on the zero line of the IOB graph, at full
+            // colour so they stand out from the basal behind them
             for (tier in MarkerTier.entries) {
                 add(
                     LineCartesianLayer.Line(
