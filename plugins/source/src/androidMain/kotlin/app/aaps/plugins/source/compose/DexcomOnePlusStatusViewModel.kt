@@ -133,6 +133,7 @@ class DexcomOnePlusStatusViewModel(
             nowMs = driver.nowMs,
             sensor = driver.sensor,
             warmupEndsAtMs = driver.state.endsAtEpochMs,
+            sensorStateCode = driver.state.sensorStateCode,
             bluetoothOff = driver.bluetoothOff,
             stagingWarmupEndsAtMs = driver.stagingWarmupEndsAtMs,
             stagingConnecting = driver.stagingConnecting,
