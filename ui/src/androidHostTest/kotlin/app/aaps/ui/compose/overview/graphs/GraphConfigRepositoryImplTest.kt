@@ -185,4 +185,23 @@ class GraphConfigRepositoryImplTest {
 
         assertThat(restored.bgOverlays).isEmpty()
     }
+
+    @Test
+    fun `the COB failover dots are on the COB graph when the key is missing`() {
+        // A config saved before the choice existed
+        assertThat(GraphConfigRepositoryImpl.fromJson("""{"version":3}""").cobFailoverOnBelt).isFalse()
+        assertThat(GraphConfig().cobFailoverOnBelt).isFalse()
+    }
+
+    @Test
+    fun `the COB failover dots moved to the belt survive a round trip`() {
+        val saved = GraphConfigRepositoryImpl.toJson(GraphConfig(cobFailoverOnBelt = true))
+
+        assertThat(GraphConfigRepositoryImpl.fromJson(saved).cobFailoverOnBelt).isTrue()
+    }
+
+    @Test
+    fun `a COB failover value that is not a boolean falls back to the default`() {
+        assertThat(GraphConfigRepositoryImpl.fromJson("""{"version":3,"cobFailoverOnBelt":"yes"}""").cobFailoverOnBelt).isFalse()
+    }
 }

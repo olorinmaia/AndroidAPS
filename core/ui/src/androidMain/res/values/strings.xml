@@ -1283,6 +1283,7 @@
     <string name="graph_series_steps">Steps</string>
     <string name="graph_series_activity" comment="Insulin activity: how fast insulin is working now. Not physical exercise.">Activity</string>
     <string name="graph_series_predictions">Predictions</string>
+    <string name="graph_cob_failover_on_belt" comment="A choice in the settings of the BG graph. The dots mark the time when carbs absorption was guessed (minimum rate). On: the dots are above the BG graph. Off: the dots are on the COB graph.">COB failover dots</string>
 
 
     <string name="units_days">days</string>

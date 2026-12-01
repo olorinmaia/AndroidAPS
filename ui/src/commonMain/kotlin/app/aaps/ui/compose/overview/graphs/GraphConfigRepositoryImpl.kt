@@ -28,6 +28,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.int
@@ -92,6 +93,9 @@ class GraphConfigRepositoryImpl(
         private const val KEY_BG_OVERLAYS = "bgOverlays"
         private const val KEY_BG_HEIGHT = "bgHeight"
 
+        /** Absent in a config saved before the choice existed: then the default applies. */
+        private const val KEY_COB_FAILOVER_ON_BELT = "cobFailoverOnBelt"
+
         /** Only read, from configs older than version 3: the fixed IOB graph of those versions. */
         private const val KEY_IOB_OVERLAYS = "iobOverlays"
         private const val KEY_IOB_HEIGHT = "iobHeight"
@@ -155,6 +159,7 @@ class GraphConfigRepositoryImpl(
                 put(KEY_VERSION, CURRENT_VERSION)
                 put(KEY_BG_OVERLAYS, overlaysToJson(config.bgOverlays))
                 put(KEY_BG_HEIGHT, config.bgHeight)
+                put(KEY_COB_FAILOVER_ON_BELT, config.cobFailoverOnBelt)
                 put(
                     KEY_SECONDARY_GRAPHS,
                     buildJsonArray {
@@ -214,7 +219,9 @@ class GraphConfigRepositoryImpl(
                 bgOverlays = bgOverlays,
                 bgHeight = bgHeight,
                 // The migrated IOB graph comes first, so a full list loses its last graph
-                secondaryGraphs = graphs.take(GraphConfig.MAX_SECONDARY_GRAPHS)
+                secondaryGraphs = graphs.take(GraphConfig.MAX_SECONDARY_GRAPHS),
+                cobFailoverOnBelt = (obj[KEY_COB_FAILOVER_ON_BELT] as? JsonPrimitive)?.booleanOrNull
+                    ?: GraphConfig.DEFAULT_COB_FAILOVER_ON_BELT
             )
         }
 

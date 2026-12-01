@@ -41,10 +41,14 @@ data class SecondaryGraph(
  * Configuration for the overview graphs.
  *
  * The BG graph is the only fixed graph. It shows basal, boluses, SMBs, carbs and meter values
- * itself, with optional overlays toggled via [bgOverlays]; the treatment belt above it shows the COB
- * failover. Every graph below it is chosen by the user, IOB and COB included, so by default there is none.
+ * itself, with optional overlays toggled via [bgOverlays]. The COB failover is shown on the treatment
+ * belt above it or on the COB graph, see [cobFailoverOnBelt]. Every graph below it is chosen by the
+ * user, IOB and COB included, so by default there is none.
  *
  * @param bgOverlays       Overlay toggles for the BG graph ([SeriesType.ACTIVITY], [SeriesType.PREDICTIONS]).
+ * @param cobFailoverOnBelt Where the COB failover dots are. True: on the treatment belt above the BG
+ *   graph. False: on the COB graph, on the COB line, as before the belt had them. With false and no
+ *   COB graph, the failover is not shown at all.
  * @param secondaryGraphs  Ordered list of user-configurable secondary graph configurations.
  *   Each graph is a List (not Set) to preserve selection order:
  *   - list[0] = left axis (start), list[1] = right axis (end).
@@ -53,10 +57,14 @@ data class SecondaryGraph(
 data class GraphConfig(
     val bgOverlays: List<SeriesType> = listOf(SeriesType.ACTIVITY, SeriesType.PREDICTIONS),
     val bgHeight: Int = DEFAULT_BG_GRAPH_HEIGHT_DP,
-    val secondaryGraphs: List<SecondaryGraph> = emptyList()
+    val secondaryGraphs: List<SecondaryGraph> = emptyList(),
+    val cobFailoverOnBelt: Boolean = DEFAULT_COB_FAILOVER_ON_BELT
 ) {
 
     companion object {
+
+        /** By default the COB failover dots are on the COB graph, not on the treatment belt. */
+        const val DEFAULT_COB_FAILOVER_ON_BELT = false
 
         /** Maximum number of secondary graphs allowed */
         const val MAX_SECONDARY_GRAPHS = 5

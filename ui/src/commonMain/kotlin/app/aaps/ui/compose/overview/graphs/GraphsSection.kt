@@ -483,6 +483,7 @@ fun GraphsSection(
                 derivedTimeRange = derivedTimeRange,
                 nowTimestamp = nowTimestamp,
                 onVisibleRangeChanged = { beltVisibleRange = it },
+                showCobFailover = graphConfig.cobFailoverOnBelt,
                 modifier = Modifier
                     .fillMaxWidth()
                     .graphInspectTouch(inspect)
@@ -637,7 +638,15 @@ fun GraphsSection(
                     if (type in current) current.remove(type) else current.add(type)
                     graphViewModel.updateGraphConfig(graphConfig.copy(bgOverlays = current))
                 },
-                onDismiss = { editingBgOverlays = false }
+                onDismiss = { editingBgOverlays = false },
+                extraChips = {
+                    // On: the dots are on the treatment belt above BG. Off: on the COB graph
+                    GraphSettingChip(
+                        label = stringResource(CoreUiStrings.graph_cob_failover_on_belt),
+                        selected = graphConfig.cobFailoverOnBelt,
+                        onClick = { graphViewModel.updateGraphConfig(graphConfig.copy(cobFailoverOnBelt = !graphConfig.cobFailoverOnBelt)) }
+                    )
+                }
             )
         }
         // Graphs below BG — config-driven
@@ -659,6 +668,7 @@ fun GraphsSection(
                         zoomState = secZoomStates[i],
                         derivedTimeRange = derivedTimeRange,
                         nowTimestamp = nowTimestamp,
+                        showCobFailover = !graphConfig.cobFailoverOnBelt,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(secondary.height.dp - REMOVED_TIME_LABELS_HEIGHT)
@@ -900,7 +910,9 @@ internal fun GraphSeriesBottomSheet(
     onHeightChange: (Int) -> Unit,
     onToggle: (SeriesType) -> Unit,
     onDismiss: () -> Unit,
-    onRemoveGraph: (() -> Unit)? = null
+    onRemoveGraph: (() -> Unit)? = null,
+    /** More chips after the series, for a choice of this graph that is not a series. */
+    extraChips: @Composable () -> Unit = {}
 ) {
     val sheetState = rememberModalBottomSheetState()
     ModalBottomSheet(
@@ -948,17 +960,28 @@ internal fun GraphSeriesBottomSheet(
                 modifier = Modifier.padding(bottom = 16.dp)
             ) {
                 for (type in availableSeries) {
-                    FilterChip(
+                    GraphSettingChip(
+                        label = stringResource(seriesNameId(type)),
                         selected = type in selectedSeries,
-                        onClick = { onToggle(type) },
-                        label = { Text(stringResource(seriesNameId(type))) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        onClick = { onToggle(type) }
                     )
                 }
+                extraChips()
             }
         }
     }
+}
+
+/** One on/off choice in [GraphSeriesBottomSheet]: a series, or a choice that is not a series. */
+@Composable
+private fun GraphSettingChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    )
 }

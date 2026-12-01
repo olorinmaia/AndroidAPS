@@ -1168,6 +1168,7 @@
     <string name="graph_series_steps">Skritt</string>
     <string name="graph_series_activity" comment="Insulin activity: how fast insulin is working now. Not physical exercise.">Insulinaktivitet</string>
     <string name="graph_series_predictions">Prediksjoner</string>
+    <string name="graph_cob_failover_on_belt" comment="A choice in the settings of the BG graph. The dots mark the time when carbs absorption was guessed (minimum rate). On: the dots are above the BG graph. Off: the dots are on the COB graph.">COB-prikker</string>
     <string name="units_days">dager</string>
     <string name="units_format_days">%1$d dager</string>
     <string name="units_format_days_range">%1$d dager (%2$d - %3$d)</string>

@@ -122,6 +122,8 @@ fun TreatmentBeltGraphCompose(
      * decoration on BG's own chart broke its pinch-zoom.
      */
     onVisibleRangeChanged: ((Pair<Double, Double>?) -> Unit)? = null,
+    /** False hides the COB failover dots here: the COB graph shows them then, see `GraphConfig.cobFailoverOnBelt`. */
+    showCobFailover: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val dateUtil = LocalDateUtil.current
@@ -179,7 +181,7 @@ fun TreatmentBeltGraphCompose(
         lastRunningModeData.value = runningModeData
     }
 
-    LaunchedEffect(runningModeData, treatmentGraphData, cobData, stableTimeRange) {
+    LaunchedEffect(runningModeData, treatmentGraphData, cobData, showCobFailover, stableTimeRange) {
         // Don't skip when hasRealTimeRange is false — always populate model to avoid flicker.
         // Use fallback time range so the chart skeleton (axes/border) always renders.
         if (!hasRealTimeRange && lastRunningModeData.value.segments.isEmpty() && lastTreatmentData.value.therapyEvents.isEmpty()) {
@@ -245,8 +247,10 @@ fun TreatmentBeltGraphCompose(
                 cStart to cEnd
             }
 
-        // Stretches where carbs absorption fell back to the minimum rate
-        val failoverStretches = cobFailoverStretches(cobData.failOverPoints.map { it.timestamp }, minTimestamp)
+        // Stretches where carbs absorption fell back to the minimum rate. None when the COB graph shows them
+        val failoverStretches =
+            if (showCobFailover) cobFailoverStretches(cobData.failOverPoints.map { it.timestamp }, minTimestamp)
+            else emptyList()
 
         modelProducer.runTransaction {
             lineModel {
