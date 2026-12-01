@@ -106,6 +106,7 @@ import app.aaps.core.ui.compose.TimeOffsetRow
 import app.aaps.core.ui.compose.bottomBarSafeArea
 import app.aaps.core.ui.compose.clearFocusOnTap
 import app.aaps.core.ui.compose.consumeOverscroll
+import app.aaps.core.ui.compose.formatSliderDisplayValue
 import app.aaps.core.ui.compose.dialogs.ElementConfirmationDialog
 import app.aaps.core.ui.compose.icons.IcBread
 import app.aaps.core.ui.compose.icons.IcCake
@@ -772,8 +773,36 @@ internal fun WizardDialogContent(
                         step = uiState.bolusStep,
                         unitLabel = CoreUiStrings.insulin_unit_shortname,
                         decimalPlaces = 2,
+                        showExpandButton = false,
                         modifier = itemModifier.onSizeChanged {
                             inputScrollAnchor.updateInputHeight(WizardInput.CORRECTION, it.height)
+                        },
+                        // More than the number: the IOB after the whole dose, so a correction
+                        // can be chosen with the end result in view. Personal build only.
+                        valueContent = {
+                            Text(
+                                text = formatSliderDisplayValue(
+                                    value = uiState.directCorrection,
+                                    unitLabel = CoreUiStrings.insulin_unit_shortname,
+                                    valueFormat = NumberFormat.DECIMAL_2
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            if (uiState.hasResult && uiState.useIOB) {
+                                // totalIOB is stored negative, as the calculation card shows it (IOB -1.07 U).
+                                val newIob = uiState.totalInsulin - uiState.totalIOB
+                                Text(
+                                    text = stringResource(
+                                        CoreUiStrings.value_in_parentheses,
+                                        stringResource(CoreUiStrings.wizard_new_iob, stringResource(InterfacesStrings.format_insulin_units, newIob))
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    // Always on its own line under the value, so the row is two lines, never three.
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     )
 
@@ -784,6 +813,7 @@ internal fun WizardDialogContent(
                         onOffsetChange = { onCarbTimeChange(it.toDouble()) },
                         alarmChecked = uiState.alarmChecked,
                         onAlarmChange = onAlarmToggle,
+                        showExpandButton = false,
                         modifier = itemModifier
                     )
                     // BG (collapsible, auto-expand when old/missing)
@@ -796,6 +826,7 @@ internal fun WizardDialogContent(
                         step = uiState.bgStep,
                         unitLabel = TextRef.Literal(unitsLabel),
                         decimalPlaces = if (uiState.isMgdl) 0 else 1,
+                        showExpandButton = false,
                         expanded = bgExpanded,
                         onExpandedChange = {
                             bgExpanded = it
@@ -845,6 +876,7 @@ internal fun WizardDialogContent(
                         step = 5.0,
                         unitLabel = TextRef.Literal("%"),
                         decimalPlaces = 0,
+                        showExpandButton = false,
                         expanded = percentageExpanded,
                         onExpandedChange = { percentageExpanded = it },
                         modifier = itemModifier
