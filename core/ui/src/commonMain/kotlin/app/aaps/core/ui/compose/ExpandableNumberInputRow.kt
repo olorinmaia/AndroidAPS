@@ -44,6 +44,9 @@ import app.aaps.core.ui.CoreUiStrings
  * Expansion is remembered internally. Pass [expanded] and [onExpandedChange] when something else
  * has to open the row, for example a reading that is too old to trust.
  *
+ * @param showExpandButton false hides the chevron, so the row is stepped with +/- only and never
+ *   opened by the user. The caller can still open it through [expanded], for example when there is
+ *   no reading to step from. Personal build: no typed input on the secondary rows.
  * @param inputLabelRef label of the open field, when it is not the one in the header. Carb time
  *   heads the row "Carb time" and labels the field inside it "Time".
  * @param valueContent what the collapsed row shows after the label. The default is the value
@@ -67,6 +70,7 @@ fun ExpandableNumberInputRow(
     inputLabelRef: TextRef = labelRef,
     expanded: Boolean? = null,
     onExpandedChange: ((Boolean) -> Unit)? = null,
+    showExpandButton: Boolean = true,
     valueContent: (@Composable FlowRowScope.() -> Unit)? = null,
     expandedContent: (@Composable ColumnScope.() -> Unit)? = null
 ) {
@@ -111,7 +115,7 @@ fun ExpandableNumberInputRow(
                         }
                     )
                 }
-                IconButton(onClick = { setExpanded(!isExpanded) }, enabled = enabled) {
+                if (showExpandButton) IconButton(onClick = { setExpanded(!isExpanded) }, enabled = enabled) {
                     Icon(
                         imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                         // Named, not a bare "Expand": a screen reader meets several of these on one
