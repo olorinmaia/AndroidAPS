@@ -129,7 +129,7 @@
     <string name="dexcom_oneplus_request_permissions">Tillat Bluetooth</string>
     <string name="dexcom_oneplus_permissions_needed">Bluetooth-tillatelse kreves før sensoren kan startes</string>
     <string name="dexcom_oneplus_send_calibration_to_sensor">Send kalibrering til sensoren</string>
-    <string name="dexcom_oneplus_send_calibration_to_sensor_summary">På: en fingerstikkverdi sendes til selve sensoren, slik Dexcom-appen gjør. Sensoren beholder den, og den kan ikke endres eller slettes. Av: verdien brukes til å korrigere målingene inne i appen, og kan fjernes senere.</string>
+    <string name="dexcom_oneplus_send_calibration_to_sensor_summary">På: en verdi lagt inn med Kalibrering-knappen sendes til selve sensoren, slik Dexcom-appen gjør. Sensoren beholder den, og den kan ikke endres eller slettes. En BS-sjekk sendes aldri til sensoren. Av: verdien går til kalibreringspluginen som er valgt i Konfigurasjon. Med «Ingen kalibrering» brukes den ikke.</string>
     <string name="dexcom_oneplus_calibration_refused_range">Sensoren godtar bare en fingerstikkverdi fra 40 til 400 mg/dL (2,2 til 22,2 mmol/L).</string>
     <string name="dexcom_oneplus_calibration_refused_too_old">Denne fingerstikkverdien er mer enn én time gammel. Mål på nytt.</string>
     <string name="dexcom_oneplus_calibration_refused_not_ready">Sensoren varmer fortsatt opp, eller har stoppet. Kalibrer når den viser målinger igjen.</string>
