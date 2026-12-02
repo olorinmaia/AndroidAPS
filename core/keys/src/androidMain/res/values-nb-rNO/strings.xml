@@ -355,4 +355,65 @@
     <string name="lgs_threshold_summary">BS-verdien som insulinet stanses under. Standardverdien bruker standard målmodell. Brukeren kan angi verdi mellom 60 mg/dL (3,3 mmol/L) og 100 mg/dL (5,5 mmol/L). Verdier under 65/3,6 resulterer i bruk av standardmodellen.</string>
     <!-- IntentKey preferences -->
     <!--    Appearance preferences-->
+    <!-- G7 / ONE+ personal build: Norwegian texts, not from Crowdin -->
+    <string name="alert_sound_default">AAPS-lyd</string>
+    <string name="pref_title_alert_hypo">Varsle ved lav glukose</string>
+    <string name="pref_summary_alert_hypo">Gi alarm når glukosen er på eller under grensen for lav.</string>
+    <string name="pref_title_alert_hypo_threshold">Alarmgrense for lav glukose</string>
+    <string name="pref_title_alert_hyper">Varsle ved høy glukose</string>
+    <string name="pref_summary_alert_hyper">Varsle når glukosen er på eller over grensen for høy.</string>
+    <string name="pref_title_alert_hyper_threshold">Alarmgrense for høy glukose</string>
+    <string name="pref_title_alert_rapid_fall">Varsle ved raskt fall</string>
+    <string name="pref_summary_alert_rapid_fall">Gi alarm når glukosen faller minst så mye som angitt innenfor det angitte tidsvinduet.</string>
+    <string name="pref_title_alert_rapid_fall_drop">Grense for raskt fall</string>
+    <string name="pref_summary_alert_rapid_fall_drop">Hvor mye glukosen må falle for at alarmen skal gå. Alltid i mg/dL, også når AAPS viser mmol/L (18 mg/dL er omtrent 1 mmol/L).</string>
+    <string name="pref_title_alert_rapid_fall_window">Tidsvindu for raskt fall</string>
+    <string name="pref_title_alert_urgent_low">Alarm for kritisk lav</string>
+    <string name="pref_summary_alert_urgent_low">Gi alarm når glukosen er på eller under 55 mg/dL (3,1 mmol/L). Dempingen stopper aldri denne alarmen.</string>
+    <string name="pref_title_alert_urgent_low_soon">Alarm for snart kritisk lav</string>
+    <string name="pref_summary_alert_urgent_low_soon">Gi alarm når glukosen faller og vil være på eller under 55 mg/dL (3,1 mmol/L) innen 20 minutter.</string>
+    <string name="pref_title_alert_rapid_rise">Varsle ved rask stigning</string>
+    <string name="pref_summary_alert_rapid_rise">Varsle når glukosen stiger minst så mye som angitt innenfor det angitte tidsvinduet.</string>
+    <string name="pref_title_alert_rapid_rise_amount">Grense for rask stigning</string>
+    <string name="pref_summary_alert_rapid_rise_amount">Hvor mye glukosen må stige for at alarmen skal gå. Alltid i mg/dL, også når AAPS viser mmol/L (18 mg/dL er omtrent 1 mmol/L).</string>
+    <string name="pref_title_alert_rapid_rise_window">Tidsvindu for rask stigning</string>
+    <string name="pref_title_alert_delay_first">Utsett den første alarmen</string>
+    <string name="pref_summary_alert_delay_first">Alarmen går først når tilstanden har vart så lenge. 0 = med en gang.</string>
+    <string name="pref_title_alert_repeat">Gjenta etter kvittering</string>
+    <string name="pref_summary_alert_repeat">En alarm som ikke er kvittert, går igjen hvert 5. minutt. Etter at du har kvittert, er den stille så lenge, og går så igjen hvis årsaken fortsatt er der. 0 = ikke igjen før årsaken er borte.</string>
+    <string name="pref_summary_alert_repeat_urgent_low">En alarm som ikke er kvittert, går igjen hvert 5. minutt. Etter at du har kvittert, er den stille så lenge, og går så igjen hvis glukosen fortsatt er kritisk lav. Den kommer alltid tilbake, senest etter 30 minutter.</string>
+    <string name="pref_title_alert_cgm_sound">Lyd</string>
+    <string name="pref_summary_alert_cgm_sound">AAPS-lyd er den vanlige alarmlyden i AAPS. Uten lyd viser alarmen bare et varsel.</string>
+    <string name="alert_sound_none">Ingen lyd</string>
+    <string name="alert_sound_trio_acoustic_mild">Trio akustisk, mild</string>
+    <string name="alert_sound_trio_acoustic_medium">Trio akustisk, middels</string>
+    <string name="alert_sound_trio_acoustic_harsh">Trio akustisk, skarp</string>
+    <string name="alert_sound_trio_electronic_mild">Trio elektronisk, mild</string>
+    <string name="alert_sound_trio_electronic_medium">Trio elektronisk, middels</string>
+    <string name="alert_sound_trio_electronic_harsh">Trio elektronisk, skarp</string>
+    <string name="alert_sound_trio_glass_bell">Glassklokke</string>
+    <string name="alert_sound_trio_harp">Harpe</string>
+    <string name="alert_sound_trio_meow">Mjau</string>
+    <string name="alert_sound_trio_saw_wave">Sagtannbølge</string>
+    <string name="alert_sound_trio_hard_saw_wave">Hard sagtannbølge</string>
+    <string name="alert_sound_trio_sine_wave">Sinusbølge</string>
+    <string name="alert_sound_trio_open_can">Boks som åpnes</string>
+    <string name="alert_sound_trio_open_wrapper">Papir som åpnes</string>
+    <string name="pref_title_alert_cgm_sensor_failed">Varsle når sensoren svikter</string>
+    <string name="pref_summary_alert_cgm_sensor_failed">Gi alarm når sensoren melder en feil eller ikke kan brukes. Bare for BS-kilder som melder sensortilstanden.</string>
+    <string name="pref_title_alert_cgm_sensor_expired">Varsle når sensoren er utløpt</string>
+    <string name="pref_summary_alert_cgm_sensor_expired">Gi alarm når brukstiden til sensoren er slutt. Bare for BS-kilder som melder sensortilstanden.</string>
+    <string name="pref_title_alert_cgm_sensor_expiring">Varsle før sensoren utløper</string>
+    <string name="pref_summary_alert_cgm_sensor_expiring">Varsle noen timer før brukstiden til sensoren er slutt, så du kan gjøre klar en ny sensor. Bare for BS-kilder som melder sensortilstanden.</string>
+    <string name="pref_title_alert_cgm_expiring_lead">Varsle så lenge før sensoren utløper</string>
+    <string name="pref_title_alert_cgm_signal_lost">Varsle ved tapt sensorsignal</string>
+    <string name="pref_summary_alert_cgm_signal_lost">Varsle når telefonen ikke har hatt kontakt med sensoren, eller ikke har fått noen måling fra den, på en stund. Bare for BS-kilder som melder sensortilstanden.</string>
+    <string name="pref_title_alert_cgm_signal_lost_delay">Signalet har vært borte i minst</string>
+    <string name="pref_title_alert_cgm_sensor_issue">Varsle ved sensorproblem</string>
+    <string name="pref_summary_alert_cgm_sensor_issue">Varsle når sensoren er tilkoblet, men ikke sender noen brukbar glukoseverdi, for eksempel på grunn av støy. Bare for BS-kilder som melder sensortilstanden.</string>
+    <string name="pref_title_alert_cgm_sensor_issue_delay">Sensorproblemet har vart i minst</string>
+    <string name="pref_title_alert_cgm_warmup_done">Varsle når oppvarmingen er ferdig</string>
+    <string name="pref_summary_alert_cgm_warmup_done">Varsle når en ny sensor sender sin første brukbare måling. Bare for BS-kilder som melder sensortilstanden.</string>
+    <string name="pref_title_alert_cgm_second_sensor_ready">Varsle når pre-soak-sensoren er klar</string>
+    <string name="pref_summary_alert_cgm_second_sensor_ready">Varsle når pre-soak-sensoren er klar og du kan bytte til den. Bare for BS-kilder som støtter en pre-soak-sensor.</string>
 </resources>
