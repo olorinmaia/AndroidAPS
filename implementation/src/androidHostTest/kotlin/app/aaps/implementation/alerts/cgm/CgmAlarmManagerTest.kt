@@ -20,6 +20,7 @@ import app.aaps.core.interfaces.rx.weardata.EventData
 import app.aaps.core.interfaces.source.BgSource
 import app.aaps.core.interfaces.source.CgmSensorAlertProvider
 import app.aaps.core.interfaces.source.CgmSensorAlertState
+import app.aaps.core.interfaces.source.CgmSensorFailure
 import app.aaps.core.interfaces.utils.DateUtil
 import app.aaps.core.keys.BooleanKey
 import app.aaps.core.keys.IntKey
@@ -326,6 +327,55 @@ class CgmAlarmManagerTest : TestBase() {
         whenever(persistenceLayer.getLastGlucoseValue()).thenReturn(null)
         sut.check()
         assertThat(posts(NotificationId.CGM_SENSOR_EXPIRED)).isEqualTo(1)
+    }
+
+    /** How many Nightscout announcements were written. */
+    private fun announcements(): Int =
+        mockingDetails(persistenceLayer).invocations.count { it.method.name == "insertPumpTherapyEventIfNewByTimestamp" }
+
+    private suspend fun sensorState(state: CgmSensorAlertState) {
+        val provider = mock<BgSource>(extraInterfaces = arrayOf(CgmSensorAlertProvider::class))
+        whenever(activePlugin.activeBgSource).thenReturn(provider)
+        whenever((provider as CgmSensorAlertProvider).sensorAlertState(any(), any())).thenReturn(state)
+        whenever(persistenceLayer.getLastGlucoseValue()).thenReturn(null)
+    }
+
+    @Test
+    fun aFailedSensorIsAnnouncedOnceAndNotAtTheReminder() = runTest {
+        sensorState(CgmSensorAlertState.Failed(CgmSensorFailure.SENSOR_ERROR))
+        sut.check()
+        assertThat(posts(NotificationId.CGM_SENSOR_FAILED)).isEqualTo(1)
+        assertThat(announcements()).isEqualTo(1)
+        // Not acknowledged: the alarm goes off again, the announcement does not.
+        now += CgmAlarmEngine.REMINDER_MS
+        sut.check()
+        assertThat(posts(NotificationId.CGM_SENSOR_FAILED)).isEqualTo(2)
+        assertThat(announcements()).isEqualTo(1)
+    }
+
+    @Test
+    fun aSensorIssueIsAnnounced() = runTest {
+        preferences.put(IntKey.AlertCgmSensorIssueMinutes, 0)
+        sensorState(CgmSensorAlertState.SensorIssue(now))
+        sut.check()
+        assertThat(announcements()).isEqualTo(1)
+    }
+
+    @Test
+    fun nothingIsAnnouncedWhenAnnouncementsFromErrorsAreOff() = runTest {
+        preferences.put(BooleanKey.NsClientCreateAnnouncementsFromErrors, false)
+        sensorState(CgmSensorAlertState.Failed(CgmSensorFailure.SENSOR_ERROR))
+        sut.check()
+        assertThat(posts(NotificationId.CGM_SENSOR_FAILED)).isEqualTo(1)
+        assertThat(announcements()).isEqualTo(0)
+    }
+
+    @Test
+    fun anEndedSensorIsNotAnnounced() = runTest {
+        sensorState(CgmSensorAlertState.Expired(now - 1_000L))
+        sut.check()
+        assertThat(posts(NotificationId.CGM_SENSOR_EXPIRED)).isEqualTo(1)
+        assertThat(announcements()).isEqualTo(0)
     }
 
     @Test
