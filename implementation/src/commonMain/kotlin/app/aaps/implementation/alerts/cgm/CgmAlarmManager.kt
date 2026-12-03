@@ -1,7 +1,11 @@
 package app.aaps.implementation.alerts.cgm
 
 import app.aaps.core.data.model.GV
+import app.aaps.core.data.model.TE
 import app.aaps.core.data.time.T
+import app.aaps.core.data.ue.Action
+import app.aaps.core.data.ue.Sources
+import app.aaps.core.data.ue.ValueWithUnit
 import app.aaps.core.interfaces.alerts.CgmAlarmGroup
 import app.aaps.core.interfaces.alerts.CgmAlarmType
 import app.aaps.core.interfaces.db.PersistenceLayer
@@ -22,11 +26,13 @@ import app.aaps.core.interfaces.source.CgmSensorAlertProvider
 import app.aaps.core.interfaces.source.CgmSensorAlertState
 import app.aaps.core.interfaces.source.CgmSensorFailure
 import app.aaps.core.interfaces.utils.DateUtil
+import app.aaps.core.keys.BooleanKey
 import app.aaps.core.keys.IntKey
 import app.aaps.core.keys.UnitDoubleKey
 import app.aaps.core.keys.interfaces.Preferences
 import app.aaps.core.keys.interfaces.TextRef
 import app.aaps.core.keys.interfaces.TextRef.Companion.withArgs
+import app.aaps.core.objects.extensions.asAnnouncement
 import app.aaps.core.ui.CoreUiStrings
 import app.aaps.core.ui.alerts.title
 import app.aaps.implementation.alerts.keys.LocalAlertLongKey
@@ -262,6 +268,21 @@ class CgmAlarmManager(
                 )
             )
         }
+        if (!reminder && type in ANNOUNCED_ALARMS && preferences.get(BooleanKey.NsClientCreateAnnouncementsFromErrors)) announce(rh.gs(text))
+    }
+
+    /** Writes [note] as a Nightscout announcement, so AAPSClient shows it as a notification. */
+    private fun announce(note: String) {
+        appScope.launch {
+            persistenceLayer.insertPumpTherapyEventIfNewByTimestamp(
+                therapyEvent = TE.asAnnouncement(note),
+                timestamp = dateUtil.now(),
+                action = Action.CAREPORTAL,
+                source = Sources.Aaps,
+                note = note,
+                listValues = listOf(ValueWithUnit.TEType(TE.Type.ANNOUNCEMENT))
+            )
+        }
     }
 
     private fun clear(type: CgmAlarmType) {
@@ -314,6 +335,12 @@ class CgmAlarmManager(
 
         /** The alarms that offer the "Hypo treated" button: the ones that mean glucose is low now. */
         val HYPO_TREATED_ALARMS: Set<CgmAlarmType> = setOf(CgmAlarmType.LOW, CgmAlarmType.URGENT_LOW)
+
+        /**
+         * The sensor alarms that are also written as a Nightscout announcement, so a follower with
+         * AAPSClient gets them. Not the reminders: one announcement each time the alarm goes off new.
+         */
+        val ANNOUNCED_ALARMS: Set<CgmAlarmType> = setOf(CgmAlarmType.SENSOR_FAILED, CgmAlarmType.SENSOR_ISSUE)
 
         /** The rate for urgent low soon is taken over this many minutes. */
         const val RATE_WINDOW_MIN: Int = 15
