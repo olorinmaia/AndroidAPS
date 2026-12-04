@@ -30,6 +30,7 @@ import app.aaps.core.interfaces.source.PromotionRejectReason
 import app.aaps.core.interfaces.source.PromotionResult
 import app.aaps.core.interfaces.source.SensorCalibrationResult
 import app.aaps.core.interfaces.source.StagingState
+import app.aaps.core.interfaces.source.StandbySensorReading
 import app.aaps.core.interfaces.concurrent.AapsLock
 import app.aaps.core.interfaces.concurrent.withLock
 import app.aaps.core.keys.interfaces.Preferences
@@ -1606,6 +1607,10 @@ class DexcomOnePlusPlugin @Inject constructor(
      * sensor in use.
      */
     fun stagingSensor(): OnePlusWarmupState? = stagingLastWarmup.takeIf { stagingPresent }
+
+    /** The last pre-soak reading while it is fresh, see [DexcomOnePlusStaging.readingToRelay]. */
+    override fun standbySensorReading(): StandbySensorReading? =
+        DexcomOnePlusStaging.readingToRelay(stagingPresent, stagingLastValueMgdl, stagingLastValueAtMs, nowMs())
 
     /** Latch (and persist) "this staging sensor has left warm-up" — see [handleStagingWarmup]. */
     private fun markStagingWarmupDone() {
