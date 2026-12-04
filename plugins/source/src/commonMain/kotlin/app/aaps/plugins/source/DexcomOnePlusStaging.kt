@@ -2,6 +2,7 @@ package app.aaps.plugins.source
 
 import app.aaps.core.interfaces.source.CgmSensorLifecycle
 import app.aaps.core.interfaces.source.StagingState
+import app.aaps.core.interfaces.source.StandbySensorReading
 
 /**
  * Pure helpers + tunable constants for the Dexcom ONE+ dual-sensor (pre-soak / staging) feature.
@@ -158,6 +159,20 @@ internal object DexcomOnePlusStaging {
         if (lastValueAtEpochMs == null || lastValueAtEpochMs <= 0L) return false
         val age = nowMs - lastValueAtEpochMs
         return age in 0L until PROMOTION_MAX_READING_AGE_MS
+    }
+
+    /** How old a pre-soak reading may be and still be sent to the clients: three missed readings. */
+    const val RELAY_MAX_READING_AGE_MS = 15L * 60L * 1000L
+
+    /**
+     * The pre-soak reading to send to the clients, or null: no pre-soak sensor, no reading yet, or
+     * the last one is older than [RELAY_MAX_READING_AGE_MS]. An old value shown as the current one
+     * is worse than no value.
+     */
+    fun readingToRelay(present: Boolean, lastValueMgdl: Double?, lastValueAtEpochMs: Long?, nowMs: Long): StandbySensorReading? {
+        if (!present || lastValueMgdl == null || lastValueAtEpochMs == null || lastValueAtEpochMs <= 0L) return null
+        if (nowMs - lastValueAtEpochMs !in 0L until RELAY_MAX_READING_AGE_MS) return null
+        return StandbySensorReading(mgdl = lastValueMgdl, timestamp = lastValueAtEpochMs)
     }
 
     /**

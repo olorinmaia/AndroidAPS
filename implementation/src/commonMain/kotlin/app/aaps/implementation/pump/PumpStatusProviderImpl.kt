@@ -5,6 +5,7 @@ import app.aaps.core.interfaces.configuration.Config
 import app.aaps.core.interfaces.db.PersistenceLayer
 import app.aaps.core.interfaces.plugin.ActivePlugin
 import app.aaps.core.interfaces.profile.ProfileFunction
+import app.aaps.core.interfaces.profile.ProfileUtil
 import app.aaps.core.interfaces.pump.PumpStatusProvider
 import app.aaps.core.interfaces.pump.PumpSync
 import app.aaps.core.interfaces.resources.TextResolver
@@ -30,6 +31,7 @@ class PumpStatusProviderImpl(
     private val activePlugin: ActivePlugin,
     private val pumpSync: PumpSync,
     private val profileFunction: ProfileFunction,
+    private val profileUtil: ProfileUtil,
     private val persistenceLayer: PersistenceLayer,
     private val rh: TextResolver,
     private val dateUtil: DateUtil,
@@ -137,6 +139,13 @@ class PumpStatusProviderImpl(
                 // Driver specific entries last, so a driver can add to the finished set but the
                 // common fields above are already in place.
                 pump.extendedStatus().forEach { (key, value) -> put(key, value) }
+                // A sensor that is worn but not in use yet (pre-soak). It is no pump value, but this
+                // free-form block is the one place a client and Nightscout already show line by line,
+                // so a caregiver can see the value with no change on the client.
+                activePlugin.activeBgSource.standbySensorReading()?.let { reading ->
+                    put("PreSoakGlucose", profileUtil.fromMgdlToStringWithUnits(reading.mgdl))
+                    put("PreSoakTime", dateUtil.timeString(reading.timestamp))
+                }
             }
         }
     }

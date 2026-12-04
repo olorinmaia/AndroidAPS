@@ -1,9 +1,12 @@
 package app.aaps.plugins.source
 
 import app.aaps.core.interfaces.source.StagingState
+import app.aaps.core.interfaces.source.StandbySensorReading
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -166,6 +169,25 @@ class DexcomOnePlusStagingReadingsTest {
         assertTrue(DexcomOnePlusStaging.readingFreshForPromotion(now - limit + 1L, now))
         assertFalse(DexcomOnePlusStaging.readingFreshForPromotion(now - limit, now))
         assertFalse(DexcomOnePlusStaging.readingFreshForPromotion(null, now))
+    }
+
+    @Test
+    fun aFreshPreSoakReadingIsSentToTheClients() {
+        val reading = DexcomOnePlusStaging.readingToRelay(present = true, lastValueMgdl = 115.0, lastValueAtEpochMs = now - fiveMin, nowMs = now)
+        assertEquals(StandbySensorReading(mgdl = 115.0, timestamp = now - fiveMin), reading)
+    }
+
+    @Test
+    fun anOldOrMissingPreSoakReadingIsNotSentToTheClients() {
+        val limit = DexcomOnePlusStaging.RELAY_MAX_READING_AGE_MS
+        assertNotNull(DexcomOnePlusStaging.readingToRelay(true, 115.0, now - limit + 1L, now))
+        assertNull(DexcomOnePlusStaging.readingToRelay(true, 115.0, now - limit, now))
+        // No pre-soak sensor any more: the last value of the old slot must not be sent.
+        assertNull(DexcomOnePlusStaging.readingToRelay(false, 115.0, now - fiveMin, now))
+        assertNull(DexcomOnePlusStaging.readingToRelay(true, null, now - fiveMin, now))
+        assertNull(DexcomOnePlusStaging.readingToRelay(true, 115.0, null, now))
+        // A reading from the future is a wrong clock, not a fresh value.
+        assertNull(DexcomOnePlusStaging.readingToRelay(true, 115.0, now + fiveMin, now))
     }
 
     @Test
