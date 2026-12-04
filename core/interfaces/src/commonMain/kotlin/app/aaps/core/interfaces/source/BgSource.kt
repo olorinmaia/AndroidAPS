@@ -46,4 +46,12 @@ interface BgSource {
      * Only meaningful while [calibratesInSensor] is true.
      */
     fun sensorCalibrationRefusal(glucoseMgdl: Int, bloodAtMs: Long): String? = null
+
+    /**
+     * A fresh reading of a second sensor that is worn but not in use yet (pre-soak), or null: the
+     * source has no such sensor, or its last reading is too old to show.
+     *
+     * The master puts it in the device status, so a caregiver on a client can see it.
+     */
+    fun standbySensorReading(): StandbySensorReading? = null
 }

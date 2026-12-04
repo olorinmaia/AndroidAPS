@@ -4,9 +4,12 @@ import app.aaps.core.data.model.RM
 import app.aaps.core.data.pump.defs.PumpDescription
 import app.aaps.core.data.pump.defs.PumpType
 import app.aaps.core.interfaces.db.PersistenceLayer
+import app.aaps.core.interfaces.profile.ProfileUtil
 import app.aaps.core.interfaces.pump.PumpInsulin
 import app.aaps.core.interfaces.pump.PumpSync
 import app.aaps.core.interfaces.pump.defs.fillFor
+import app.aaps.core.interfaces.source.BgSource
+import app.aaps.core.interfaces.source.StandbySensorReading
 import app.aaps.core.interfaces.utils.Translator
 import app.aaps.shared.tests.TestBaseWithProfile
 import com.google.common.truth.Truth.assertThat
@@ -37,16 +40,21 @@ class PumpStatusProviderImplTest : TestBaseWithProfile() {
     @Mock lateinit var pumpSync: PumpSync
     @Mock lateinit var persistenceLayer: PersistenceLayer
     @Mock lateinit var translator: Translator
+    @Mock lateinit var bgSource: BgSource
+
+    /** A mock, not the real one of the base class: that one needs the unit texts of the resources. */
+    @Mock lateinit var glucoseText: ProfileUtil
 
     private lateinit var sut: PumpStatusProviderImpl
 
     @BeforeEach
     fun prepare() = runTest {
         sut = PumpStatusProviderImpl(
-            activePlugin, pumpSync, profileFunction, persistenceLayer,
+            activePlugin, pumpSync, profileFunction, glucoseText, persistenceLayer,
             rh, dateUtil, decimalFormatter, translator, config
         )
         whenever(activePlugin.activePump).thenReturn(testPumpPlugin)
+        whenever(activePlugin.activeBgSource).thenReturn(bgSource)
         whenever(profileFunction.getProfile()).thenReturn(effectiveProfile)
         whenever(profileFunction.getProfileName()).thenReturn("SomeProfile")
         whenever(pumpSync.expectedPumpState()).thenReturn(PumpSync.PumpState(null, null, null, null, "1"))
@@ -203,5 +211,29 @@ class PumpStatusProviderImplTest : TestBaseWithProfile() {
         testPumpPlugin.extendedStatusExtras = buildJsonObject { put("WarningCode", 73) }
 
         assertThat(status().getJSONObject("extended").get("WarningCode")).isEqualTo(73)
+    }
+
+    /**
+     * A caregiver on a client sees the pre-soak sensor through these two lines. The value carries
+     * its unit and the time is its own line, so nobody reads an old value as the current one.
+     */
+    @Test
+    fun `a reading of a sensor not in use yet reaches the extended section`() = runTest {
+        val readingAt = dateUtil.now() - 2 * 60 * 1000L
+        whenever(bgSource.standbySensorReading()).thenReturn(StandbySensorReading(mgdl = 115.0, timestamp = readingAt))
+        whenever(glucoseText.fromMgdlToStringWithUnits(115.0)).thenReturn("6.4 mmol/L")
+
+        val extended = status().getJSONObject("extended")
+
+        assertThat(extended.getString("PreSoakGlucose")).isEqualTo("6.4 mmol/L")
+        assertThat(extended.getString("PreSoakTime")).isEqualTo(dateUtil.timeString(readingAt))
+    }
+
+    @Test
+    fun `without such a sensor the two lines are left out`() = runTest {
+        val extended = status().getJSONObject("extended")
+
+        assertThat(extended.has("PreSoakGlucose")).isFalse()
+        assertThat(extended.has("PreSoakTime")).isFalse()
     }
 }
