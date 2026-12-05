@@ -1261,4 +1261,5 @@
     <string name="cgm_alarms_platform_ios">På iPhone er alarmer tidssensitive varsler. De kommer gjennom et fokus når Overstyr Ikke forstyrr-modus er på. Alarmlyden spilles bare mens appen kjører: når iOS har stoppet appen, kommer varselet uten alarmlyden. Kritiske varsler, som alltid gir lyd, krever en tillatelse fra Apple som denne appen ikke har.</string>
     <string name="calibration_to_sensor_warning">Denne verdien sendes til sensoren. Sensoren beholder den, og den kan ikke fjernes senere. Pass på at den er riktig.</string>
     <string name="calibration_sent_to_sensor">Sendt til sensoren</string>
+    <string name="calibration_bg_check_note">Sensorkalibrering</string>
 </resources>
