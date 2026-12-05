@@ -33,6 +33,7 @@ import app.aaps.core.interfaces.source.StagingState
 import app.aaps.core.interfaces.source.StandbySensorReading
 import app.aaps.core.interfaces.concurrent.AapsLock
 import app.aaps.core.interfaces.concurrent.withLock
+import app.aaps.core.keys.interfaces.NonPreferenceKey
 import app.aaps.core.keys.interfaces.Preferences
 import app.aaps.core.keys.interfaces.TextRef
 import app.aaps.core.ui.CoreUiStrings
@@ -443,6 +444,10 @@ class DexcomOnePlusPlugin @Inject constructor(
      */
     override fun calibratesInSensor(): Boolean =
         preferences.get(DexcomOnePlusBooleanKey.SendCalibrationToSensor)
+
+    /** The switch above is the only thing that changes the answer, so the master tells its clients when it is flipped. */
+    override fun calibratesInSensorKeys(): List<NonPreferenceKey> =
+        listOf(DexcomOnePlusBooleanKey.SendCalibrationToSensor)
 
     /** Why the sensor must not get [glucoseMgdl] now, already readable by the user, or null. */
     override fun sensorCalibrationRefusal(glucoseMgdl: Int, bloodAtMs: Long): String? {
