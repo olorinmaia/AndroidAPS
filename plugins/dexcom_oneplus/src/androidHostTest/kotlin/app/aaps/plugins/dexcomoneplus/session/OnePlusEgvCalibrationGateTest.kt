@@ -2,14 +2,18 @@ package app.aaps.plugins.dexcomoneplus.session
 
 import app.aaps.plugins.dexcomoneplus.OnePlusCalibrationOutcome
 import app.aaps.plugins.dexcomoneplus.OnePlusGlucoseSample
+import app.aaps.plugins.dexcomoneplus.OnePlusSentCalibration
 import app.aaps.plugins.dexcomoneplus.OnePlusWarmupState
 import app.aaps.plugins.dexcomoneplus.gatt.OnePlusGattClient
 import app.aaps.plugins.dexcomoneplus.gatt.OnePlusKeksNotify
 import app.aaps.plugins.dexcomoneplus.parse.OnePlusCalibrateRx
 import app.aaps.plugins.dexcomoneplus.parse.OnePlusCalibrateTx
 import app.aaps.plugins.dexcomoneplus.parse.OnePlusCalibrationBoundsRx
+import app.aaps.plugins.dexcomoneplus.parse.OnePlusCalibrationState
 import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.Test
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 /**
  * The Control loop may build opcode 0x34 only after a fingerstick has been taken from the queue,
@@ -108,6 +112,84 @@ class OnePlusEgvCalibrationGateTest {
         assertThat(states.single().first.processing).isEqualTo(OnePlusCalibrationBoundsRx.Processing.IN_PROGRESS)
         assertThat(gatt.writes.count { it[0] == OnePlusCalibrateTx.OPCODE }).isEqualTo(1)
         assertThat(gatt.writes.count { it[0] == OnePlusCalibrationBoundsRx.OPCODE }).isEqualTo(1)
+    }
+
+    /**
+     * The sensor ends the connection right after the backfill. A value written after it met a link
+     * that was closing, and was lost. The clock comes with the glucose message, so the value can go
+     * out between that message and the backfill.
+     */
+    @Test
+    fun `a value waiting for the transmitter clock is written after the reading and before the backfill`() {
+        val gatt = ReadingThenSilentGatt(glucosePacket(sessionAgeSeconds = 100_000))
+        val queue = OnePlusCalibrationQueue()
+        val now = System.currentTimeMillis()
+        assertThat(queue.offer(glucoseMgdl = 150, bloodAtMs = now - 60_000L, nowMs = now)).isTrue()
+        val readings = mutableListOf<OnePlusGlucoseSample>()
+        val session = OnePlusEgvSession(
+            gatt = gatt,
+            onGlucose = { readings += it },
+            calibrationQueue = queue,
+            calibrationSendCheck = allowAll,
+        )
+
+        // The clock is not known before the reading: nothing is set by hand here.
+        runTurns(session, calls = 100)
+
+        val opcodes = gatt.writes.map { it[0] }
+        assertThat(readings).hasSize(1)
+        assertThat(opcodes).contains(OnePlusCalibrateTx.OPCODE)
+        assertThat(opcodes).contains(BACKFILL_OPCODE)
+        assertThat(opcodes.indexOf(OnePlusCalibrateTx.OPCODE)).isLessThan(opcodes.indexOf(BACKFILL_OPCODE))
+        assertThat(queue.peek()).isNull()
+    }
+
+    /**
+     * Right after it takes a value the sensor says "in progress". The state is asked again in a
+     * later connection, between the reading and the backfill, and only once per connection.
+     */
+    @Test
+    fun `a value the sensor was working in gets its state read again, after the reading and before the backfill`() {
+        val gatt = ReadingThenStateGatt(
+            first = glucosePacket(sessionAgeSeconds = 100_000),
+            statePacket = boundsPacket(glucose = 150, timeSeconds = 9_970),
+        )
+        val working = OnePlusSentCalibration.written(glucoseMgdl = 150, bloodAtMs = 1_000L, dexTimeSeconds = 9_970)
+            .copy(outcome = OnePlusCalibrationOutcome.Accepted("Accepted", OnePlusCalibrationOutcome.Progress.WORKING))
+        var handedOut = 0
+        val states = mutableListOf<Pair<OnePlusCalibrationBoundsRx, Boolean>>()
+        val session = OnePlusEgvSession(
+            gatt = gatt,
+            onCalibrationState = { state, matches -> states += state to matches },
+            takeCalibrationToFollow = {
+                handedOut++
+                working
+            },
+        )
+
+        runTurns(session, calls = 100)
+
+        val opcodes = gatt.writes.map { it[0] }
+        assertThat(handedOut).isEqualTo(1)
+        assertThat(opcodes.count { it == OnePlusCalibrationBoundsRx.OPCODE }).isEqualTo(1)
+        assertThat(opcodes).contains(BACKFILL_OPCODE)
+        assertThat(opcodes.indexOf(OnePlusCalibrationBoundsRx.OPCODE)).isLessThan(opcodes.indexOf(BACKFILL_OPCODE))
+        assertThat(states).hasSize(1)
+        assertThat(states.single().second).isTrue()
+        // The value itself is never sent again.
+        assertThat(opcodes).doesNotContain(OnePlusCalibrateTx.OPCODE)
+    }
+
+    @Test
+    fun `with no value to follow the calibration state is not asked`() {
+        val gatt = ReadingThenSilentGatt(glucosePacket(sessionAgeSeconds = 100_000))
+        val session = OnePlusEgvSession(gatt = gatt)
+
+        runTurns(session, calls = 100)
+
+        val opcodes = gatt.writes.map { it[0] }
+        assertThat(opcodes).contains(BACKFILL_OPCODE)
+        assertThat(opcodes).doesNotContain(OnePlusCalibrationBoundsRx.OPCODE)
     }
 
     @Test
@@ -218,6 +300,65 @@ class OnePlusEgvCalibrationGateTest {
         it[14] = 1
     }
 
+    /** A G7 / ONE+ glucose message (0x4e) with a usable reading of 120 mg/dl. */
+    private fun glucosePacket(sessionAgeSeconds: Int): ByteArray {
+        val buf = ByteBuffer.allocate(19).order(ByteOrder.LITTLE_ENDIAN)
+        buf.put(0x4e.toByte())
+        buf.put(0) // status
+        buf.putInt(sessionAgeSeconds)
+        buf.putShort(1) // sequence
+        buf.putShort(0) // not used
+        buf.putShort(5) // age of the reading, seconds
+        buf.putShort(120) // glucose
+        buf.put(OnePlusCalibrationState.Ok.value.toByte())
+        buf.put(0) // trend
+        buf.putShort(0) // predicted
+        buf.put(0) // flags
+        return buf.array()
+    }
+
+    /** Answers the first Control wait with [first], then nothing more. Records every Control write. */
+    private class ReadingThenSilentGatt(first: ByteArray) : OnePlusGattClient by IdleGatt() {
+        val writes = mutableListOf<ByteArray>()
+        private var next: ByteArray? = first
+
+        override fun isConnected(): Boolean = true
+
+        override fun writeControl(payload: ByteArray?) {
+            if (payload != null && payload.isNotEmpty()) writes.add(payload.copyOf())
+        }
+
+        override fun enableControlIndications() = Unit
+
+        override fun enableControlNotifications() = Unit
+
+        override fun enableBackfillNotifications() = Unit
+
+        override fun awaitControlNotify(timeoutMs: Long): ByteArray? = next.also { next = null }
+    }
+
+    /** Answers the first Control wait with [first], and a calibration state request with [statePacket]. */
+    private class ReadingThenStateGatt(first: ByteArray, private val statePacket: ByteArray) : OnePlusGattClient by IdleGatt() {
+        val writes = mutableListOf<ByteArray>()
+        private var next: ByteArray? = first
+
+        override fun isConnected(): Boolean = true
+
+        override fun writeControl(payload: ByteArray?) {
+            if (payload == null || payload.isEmpty()) return
+            writes.add(payload.copyOf())
+            if (payload[0] == OnePlusCalibrationBoundsRx.OPCODE) next = statePacket
+        }
+
+        override fun enableControlIndications() = Unit
+
+        override fun enableControlNotifications() = Unit
+
+        override fun enableBackfillNotifications() = Unit
+
+        override fun awaitControlNotify(timeoutMs: Long): ByteArray? = next.also { next = null }
+    }
+
     /** No answer to the calibration itself; the calibration state request gets [statePacket]. */
     private class ScriptedGatt(private val statePacket: ByteArray) : OnePlusGattClient by IdleGatt() {
         val writes = mutableListOf<ByteArray>()
@@ -303,6 +444,11 @@ class OnePlusEgvCalibrationGateTest {
         override fun enableControlNotifications() = Unit
 
         override fun awaitControlNotify(timeoutMs: Long): ByteArray? = null
+    }
+
+    private companion object {
+        /** First byte of the backfill request. */
+        const val BACKFILL_OPCODE: Byte = 0x59
     }
 
     /** A link that does nothing and receives nothing. Each fake above replaces only what it needs. */

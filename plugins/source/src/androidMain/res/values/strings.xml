@@ -141,7 +141,7 @@
     <string name="dexcom_oneplus_request_permissions">Allow Bluetooth</string>
     <string name="dexcom_oneplus_permissions_needed">Bluetooth permission is required before starting the sensor</string>
     <string name="dexcom_oneplus_send_calibration_to_sensor">Send calibration to the sensor</string>
-    <string name="dexcom_oneplus_send_calibration_to_sensor_summary">On: a finger prick value is sent to the sensor itself, as the Dexcom app does. The sensor keeps it, and it cannot be edited or deleted. Off: the value is used to correct readings inside the app, and can be removed later.</string>
+    <string name="dexcom_oneplus_send_calibration_to_sensor_summary">On: a value entered with the Calibration button is sent to the sensor itself, as the Dexcom app does. The sensor keeps it, and it cannot be edited or deleted. A BG check is never sent to the sensor. Off: the value goes to the calibration plugin selected in Config builder. With \"No calibration\" it is not used.</string>
     <string name="dexcom_oneplus_calibration_refused_range">The sensor accepts a finger prick value from 40 to 400 mg/dL (2.2 to 22.2 mmol/L) only.</string>
     <string name="dexcom_oneplus_calibration_refused_too_old">This finger prick value is more than one hour old. Measure again.</string>
     <string name="dexcom_oneplus_calibration_refused_not_ready">The sensor is still warming up, or has stopped. Calibrate when it shows readings again.</string>
@@ -155,8 +155,13 @@
     <string name="dexcom_oneplus_calibration_accepted">The sensor says it took your value.</string>
     <string name="dexcom_oneplus_calibration_refused">The sensor says it did not take your value. Your reading was not changed.</string>
     <string name="dexcom_oneplus_calibration_unknown">The sensor did not give a clear answer, so it is not possible to say whether your value was used. It is not an app error and it is not a success. Do not send the value again. Compare the sensor with a finger prick within the next hour before you rely on its readings, and ask your care team if you are unsure.</string>
+    <string name="dexcom_oneplus_calibration_unknown_asking">The sensor did not give a clear answer yet. The app asks the sensor again with the next readings, and this card will then say if your value arrived. Do not send the value again before that.</string>
     <string name="dexcom_oneplus_calibration_dropped">Your value was not sent to the sensor. Nothing reached the sensor, so you can enter the value again.</string>
     <string name="dexcom_oneplus_calibration_dropped_sensor_changed">The sensor or its connection changed before the value went out.</string>
+    <string name="dexcom_oneplus_calibration_accepted_working">The sensor took your value and is still working it in. The next readings can still be as before.</string>
+    <string name="dexcom_oneplus_calibration_accepted_done">The sensor took your value and is done with it.</string>
+    <string name="dexcom_oneplus_calibration_not_arrived">Your value did not reach the sensor. The sensor does not use it, so you can enter the value again.</string>
+    <string name="dexcom_oneplus_calibration_last_sent" comment="%1$s=the finger prick value with its unit, %2$s=date and time of that value. Example: Last value sent to the sensor: 9.5 mmol/L, 05.12.2026 14:32">Last value sent to the sensor: %1$s, %2$s</string>
     <string name="dexcom_oneplus_calibration_detail" comment="%1$s=what the sensor answered, as a short technical line, often raw bytes.">Sensor answer: %1$s</string>
     <string name="dexcom_oneplus_calibration_state_needs">The sensor is asking for a calibration.</string>
     <string name="dexcom_oneplus_calibration_state_needs_first">The sensor is asking for its first calibration.</string>
@@ -301,9 +306,11 @@
     <string name="dexcom_oneplus_row_message">Status message</string>
     <string name="dexcom_oneplus_log_note_file">These are the lines of this driver in the app log file. They are kept when the app restarts.</string>
     <string name="dexcom_oneplus_applicator_scan">Scan the applicator code</string>
-    <string name="dexcom_oneplus_applicator_scan_hint">Hold the code on the sensor applicator in front of the camera. The field is filled as soon as the code is read.</string>
+    <string name="dexcom_oneplus_applicator_scan_hint">Place the QR code on the sensor applicator inside the box.</string>
     <string name="dexcom_oneplus_applicator_scan_camera_refused">The app may not use the camera, so the code cannot be scanned. You can still type it.</string>
     <string name="dexcom_oneplus_applicator_scan_retry">Ask again</string>
+    <string name="dexcom_oneplus_applicator_scan_torch_on">Turn flashlight on</string>
+    <string name="dexcom_oneplus_applicator_scan_torch_off">Turn flashlight off</string>
     <string name="dexcom_oneplus_staging_readings_label">Readings collected</string>
     <string name="dexcom_oneplus_staging_last_label">Last reading</string>
     <string name="dexcom_oneplus_end_of_life_title">Sensor is near its end</string>

@@ -154,4 +154,11 @@
     <string name="carbs_with_time_later" comment="Carbs eaten later. %1$s=carbs with unit, %2$s=minutes from now, with unit. Example: 20 g (+15 min)">%1$s (+%2$s)</string>
     <string name="plugin_start_failed" comment="%1$s=plugin name, for example &quot;Dana-i/RS&quot;. Shown when a plugin threw while starting. It stays switched on, but it may not work.">Plugin %1$s kunne ikke starte og vil kanskje ikke fungere. Start AAPS på nytt.</string>
     <string name="plugin_work_failed" comment="%1$s=plugin name, for example &quot;Dana-i/RS&quot;. Shown when background work the plugin started ended with an error. The plugin is still switched on, but part of it has stopped.">Plugin %1$s støtte på en feil, og deler av den har stoppet. Vennligst start AAPS på nytt.</string>
+    <!-- G7 / ONE+ personal build: Norwegian texts, not from Crowdin -->
+    <string name="unit_minute">minutt</string>
+    <string name="unit_hour">time</string>
+    <string name="unit_hours">timer</string>
+    <string name="unit_day">dag</string>
+    <string name="unit_days">dager</string>
+    <string name="time_value_with_unit">%1$s %2$s</string>
 </resources>

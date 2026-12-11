@@ -357,4 +357,25 @@
     <string name="cal_precheck_mark_sensor_change">Logg sensorbytte</string>
     <string name="graph_therapy_event_bg_with_note" comment="Shown when the user taps a BG check in the overview graph. %1$s = glucose with its unit, %2$s = the note the user wrote. Example: 6.1 mmol/L, before lunch">%1$s, %2$s</string>
     <string name="configuration_more_plugins" comment="Small button in Configuration, after the names of the first three enabled plugins of a category. It says how many more plugins are enabled and opens the list of all of them. %1$d = how many more. Example: +2">+%1$d</string>
+    <!-- G7 / ONE+ personal build: Norwegian texts, not from Crowdin -->
+    <string name="overview_cgm_warmup_label">Oppvarming</string>
+    <string name="overview_cgm_warmup_waiting">Venter</string>
+    <string name="overview_second_sensor_label">Pre-soak-sensor</string>
+    <string name="overview_second_sensor_warmup">Varmer opp</string>
+    <string name="overview_second_sensor_ready_in">Klar om %1$s</string>
+    <string name="overview_second_sensor_waiting_readings">Venter på målinger</string>
+    <string name="overview_second_sensor_ready">Klar til bytte</string>
+    <string name="overview_second_sensor_readings">Målinger: %1$d</string>
+    <string name="overview_second_sensor_switch">Bytt</string>
+    <string name="overview_second_sensor_switch_confirm">Bruke pre-soak-sensoren til loopen fra nå av? Loopen slutter å bruke sensoren den bruker nå.</string>
+    <string name="overview_second_sensor_switch_ok">Loopen bruker nå pre-soak-sensoren.</string>
+    <string name="overview_second_sensor_switch_ok_calibration_failed">Kalibreringer du la inn for den gamle sensoren, kunne ikke fjernes, så de kan fortsatt bli brukt for pre-soak-sensoren. Sjekk kalibreringene dine.</string>
+    <string name="overview_second_sensor_switch_ok_connect_failed">Loopen bruker nå pre-soak-sensoren, men tilkoblingen til den kunne ikke startes. Hold telefonen nær sensoren, og åpne statusskjermen for sensoren for å sjekke at det kommer målinger.</string>
+    <string name="overview_second_sensor_switch_ok_sensor_unknown">Byttet ble gjort, men et steg etterpå feilet, og appen kunne ikke lese hvilken sensor som er i bruk. Åpne statusskjermen for sensoren og sjekk hvilken sensor som er i bruk.</string>
+    <string name="overview_second_sensor_switch_refused_absent">Det finnes ingen pre-soak-sensor å bytte til. Ingenting ble endret.</string>
+    <string name="overview_second_sensor_switch_refused_not_settled">Pre-soak-sensoren har ikke stabilisert seg lenge nok ennå. Ingenting ble endret.</string>
+    <string name="overview_second_sensor_switch_refused_no_readings">Pre-soak-sensoren har ikke sendt nok gyldige målinger ennå. Ingenting ble endret.</string>
+    <string name="overview_second_sensor_switch_refused_no_recent_reading">Pre-soak-sensoren har ikke sendt noen måling de siste minuttene. Ingenting ble endret. Vent på neste måling og prøv igjen.</string>
+    <string name="overview_second_sensor_switch_refused_sensor_failed">Pre-soak-sensoren har sviktet, eller økten er over. Ingenting ble endret.</string>
+    <string name="overview_second_sensor_switch_error">Noe gikk galt under byttet. Åpne statusskjermen for sensoren og sjekk hvilken sensor som er i bruk.</string>
 </resources>

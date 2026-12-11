@@ -1,5 +1,7 @@
 package app.aaps.core.interfaces.source
 
+import app.aaps.core.keys.interfaces.NonPreferenceKey
+
 interface BgSource {
 
     /**
@@ -27,6 +29,14 @@ interface BgSource {
     fun calibratesInSensor(): Boolean = false
 
     /**
+     * The preference keys that can change the answer of [calibratesInSensor].
+     *
+     * The master tells its clients the answer, because a client has no sensor of its own. A change of
+     * one of these keys makes the master tell them again.
+     */
+    fun calibratesInSensorKeys(): List<NonPreferenceKey> = emptyList()
+
+    /**
      * Hand a fingerstick to the sensor's own algorithm.
      *
      * A sensor keeps a calibration it accepts for good: it cannot be edited or deleted
@@ -46,4 +56,12 @@ interface BgSource {
      * Only meaningful while [calibratesInSensor] is true.
      */
     fun sensorCalibrationRefusal(glucoseMgdl: Int, bloodAtMs: Long): String? = null
+
+    /**
+     * A fresh reading of a second sensor that is worn but not in use yet (pre-soak), or null: the
+     * source has no such sensor, or its last reading is too old to show.
+     *
+     * The master puts it in the device status, so a caregiver on a client can see it.
+     */
+    fun standbySensorReading(): StandbySensorReading? = null
 }
