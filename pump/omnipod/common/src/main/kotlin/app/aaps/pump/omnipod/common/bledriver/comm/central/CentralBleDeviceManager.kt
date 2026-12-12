@@ -25,10 +25,12 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The scan and the bond of the Dash driver on Bluetooth version 2.
+ * The scan and the bond of the Dash driver on Bluetooth version 2. The Omnipod 5 driver uses it for the bond, and has
+ * a scan of its own (`O5CentralRadio`).
  *
  * The rules are those of the old code: a bond is asked for only when the user turned bonding on and the phone has
- * Android 15 or later, and the connect goes on whether the bond came or not.
+ * Android 15 or later, and the connect goes on whether the bond came or not. The old code read the bonding setting of
+ * Dash for Omnipod 5 too, so that is kept.
  */
 class CentralBleDeviceManager(
     private val central: BleCentral,
@@ -91,14 +93,9 @@ class CentralPodScanner(
     override fun scanForPod(serviceUUID: String?, podID: Long): BleDiscoveredDevice {
         val filter = ScanFilter(services = listOfNotNull(serviceUUID?.let { BleUuid.of(it) }))
         aapsLogger.debug(LTag.PUMPBTCOMM, "Scanning with filter: $filter")
-        val found = LinkedHashMap<DeviceId, Advertisement>()
-        try {
-            runBlocking { withTimeoutOrNull(scanDuration) { central.scan(filter).collect { found[it.device] = it } } }
-        } catch (e: BleException) {
-            throw ScanException("The scan could not run: ${e.failure}")
-        }
+        val found = central.advertisementsIn(filter, scanDuration)
         aapsLogger.debug(LTag.PUMPBTCOMM, "ScanCollector looking for podID: $podID")
-        val pods = found.values.filter { advertisement ->
+        val pods = found.filter { advertisement ->
             val pod = PodAdvertisement.parse(advertisement.serviceUuids, PodType.DASH)
             aapsLogger.debug(LTag.PUMPBTCOMM, "Scan found: ${advertisement.device.value} ${advertisement.serviceUuids.map { it.value }} rssi=${advertisement.rssi}: $pod")
             pod?.podId == podID
@@ -109,6 +106,23 @@ class CentralPodScanner(
             else -> throw ScanFailFoundTooManyException(pods)
         }
     }
+}
 
-    private class FoundPod(override val address: String) : BleDiscoveredDevice
+/** A pod that a scan found. The address is the device id of Bluetooth version 2 as it is. */
+class FoundPod(override val address: String) : BleDiscoveredDevice
+
+/**
+ * Listens for [duration] and returns what advertised in that time, each device once, with its last advertisement.
+ * A pod scan listens for the whole time and does not stop at the first pod, so that two pods in range are seen as two.
+ *
+ * @throws ScanException when the scan could not run (Bluetooth off, not allowed)
+ */
+fun BleCentral.advertisementsIn(filter: ScanFilter, duration: Duration): Collection<Advertisement> {
+    val found = LinkedHashMap<DeviceId, Advertisement>()
+    try {
+        runBlocking { withTimeoutOrNull(duration) { scan(filter).collect { found[it.device] = it } } }
+    } catch (e: BleException) {
+        throw ScanException("The scan could not run: ${e.failure}")
+    }
+    return found.values
 }

@@ -220,6 +220,16 @@ code moves to commonMain.
   pump) live in one radio, and a driver that scans through one and connects through the other tests neither.
 - The emulated pump may get a new address (a new pod). `EmulatedBleCentral` keeps a device under the address it had
   when it was added, so the device is removed and added again then (`PodEmulatorPeripheral`, its `onNewPod`).
+- A second driver on the same interfaces (Omnipod 5, December 2026) needs only what differs from the first: its
+  connection class fills the hooks of the shared one (`CentralBleConnection`: `prepareLink`, `hello`,
+  `createSession`), and it has its own scan. Read how its pump advertises from a logged scan result before you trust
+  the scan of the first driver for it.
+- A pump whose packets are longer than 20 bytes asks for a larger MTU (`link.requestMtu`) before its first long
+  write. Version 2 refuses a write longer than `maxWriteLength`. The emulated central starts every link at 23 too, so
+  a driver that forgets the request fails on the emulator already.
+- Before you delete the version 1 classes, search for code that only they kept alive. Omnipod 5 had a second pairing
+  entry point that nothing called (`O5PairingCoordinator`); it went with them, after a look that the pairing in use
+  does all it did.
 
 ## Steps 5 and 6: shared code
 
