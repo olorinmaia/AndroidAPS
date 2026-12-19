@@ -28,7 +28,6 @@ import app.aaps.core.data.ui.ConfirmationRole
 import app.aaps.core.interfaces.InterfacesStrings
 import app.aaps.core.interfaces.aps.GlucoseStatus
 import app.aaps.core.interfaces.aps.Loop
-import app.aaps.core.interfaces.aps.SmbSwitch
 import app.aaps.core.interfaces.automation.Automation
 import app.aaps.core.interfaces.automation.AutomationEvent
 import app.aaps.core.interfaces.bolus.BatchAction
@@ -201,7 +200,6 @@ class DataHandlerMobile(
     @Inject lateinit var aapsNotificationManager: AapsNotificationManager
     @Inject lateinit var insulinNowProvider: InsulinNowProvider
     @Inject lateinit var overviewDataCache: OverviewDataCache
-    @Inject lateinit var smbSwitch: SmbSwitch
 
     // App lifetime: this is a @Singleton that subscribes in init and
     // never tears down. Dispatchers.IO because that is what the io scheduler gave these handlers, and
@@ -1670,7 +1668,7 @@ class DataHandlerMobile(
         val eatReminderState = eatReminder.state.value
         // SMB and insulin now, from the same source as the overview, so the watch never shows something else
         val insulinNow = insulinNowProvider.insulinNow(overviewDataCache.tbrFlow.value, dateUtil.now())
-        val smbState = insulinNowProvider.smbState(smbSwitch.inForce().isOn)
+        val smbState = insulinNowProvider.smbState(preferences.get(BooleanKey.ApsUseSmb))
 
         sendToWear(
             EventData.Status(
