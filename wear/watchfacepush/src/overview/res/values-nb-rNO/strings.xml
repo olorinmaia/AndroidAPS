@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Personal build: Norwegian slot and switch names in the watch face editor. Not from Crowdin. -->
+<resources>
+    <string name="side_left">Venstre for sirkelen</string>
+    <string name="side_right">Høyre for sirkelen</string>
+    <string name="aod_iob_cob">Alltid på: IOB og COB</string>
+    <string name="aod_insulin_now">Alltid på: insulin nå</string>
+</resources>
