@@ -94,6 +94,16 @@
     <string name="menu_none">Ingen</string>
     <string name="menu_default">Standard</string>
     <string name="menu_menu">Meny</string>
+    <string name="menu_treatments">Behandlinger</string>
+    <string name="menu_scenes">Scener</string>
+    <string name="menu_manage">Administrer</string>
+    <string name="scene_change">Endre</string>
+    <string name="scene_ongoing">Pågående</string>
+    <string name="scene_change_target">Mål\n[%1$s]</string>
+    <string name="scene_change_target_none">Ingen</string>
+    <string name="scene_change_time_left">%1$s\ngjenstår</string>
+    <string name="scene_change_ends">Slutter</string>
+    <string name="scene_change_nothing">Ingen endring</string>
     <string name="action_tempt_confirmation">Midlertidig mål forespurt</string>
     <string name="action_quick_wizard_confirmation">Hurtigknapp forespurt</string>
     <string name="action_user_action_confirmation">Brukerhandling forespurt</string>
