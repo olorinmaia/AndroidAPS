@@ -198,11 +198,9 @@ class WizardDialogContentTest {
         checkCorrectionButtonPositions(expanded = false)
     }
 
-    @Test
-    fun expandedCorrectionButtonsStayInPlaceWhenTheCalculationArrivesAfterTheInputChange() {
-        checkCorrectionButtonPositions(expanded = true)
-    }
-
+    // Personal build: the release also runs this check and the percentage check with the row open.
+    // Those two tests are not here. The Correction and Percentage rows have no chevron in this build,
+    // so they never open. The `expanded` parameter stays, so a later merge of the release is simple.
     private fun checkCorrectionButtonPositions(expanded: Boolean) {
         var state by mutableStateOf(loaded().copy(hasResult = true, calculationExpanded = true, totalInsulin = 1.0, showNotes = true))
         setWizard(
@@ -241,11 +239,6 @@ class WizardDialogContentTest {
     @Test
     fun percentageButtonsStayInPlaceWhenSubtotalRowsAppearAndDisappear() {
         checkPercentageButtonPositions(expanded = false)
-    }
-
-    @Test
-    fun expandedPercentageButtonsStayInPlaceWhenSubtotalRowsAppearAndDisappear() {
-        checkPercentageButtonPositions(expanded = true)
     }
 
     @Test
