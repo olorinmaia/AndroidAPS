@@ -324,6 +324,10 @@
     <string name="wizard_confirmation_sent">Sendt</string>
     <string name="contacting_master">Kontakter hovedenhet…</string>
     <string name="contacting_master_unknown">Status ukjent — sjekk telefonen</string>
+    <string name="waiting_for_phone">Venter på telefonen…</string>
+    <string name="phone_no_answer">Telefonen svarte ikke. Ingenting ble gjort. Sjekk forbindelsen til telefonen.</string>
+    <string name="phone_send_failed_request">Ingen forbindelse til telefonen. Ingenting ble gjort.</string>
+    <string name="phone_send_failed_confirm">Ikke sendt til telefonen. Sjekk telefonen før du prøver igjen.</string>
     <string name="tile_settings">Flisinnstillinger</string>
     <string name="loop_status_error">Kunne ikke laste inn loopstatus</string>
     <string name="loop_status_duration_until" comment="%1$s=formatted duration e.g. 2 h 5 min, %2$s=end time. Example: 2 h 5 min (14:35)">%1$s (%2$s)</string>
