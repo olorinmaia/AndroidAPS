@@ -92,10 +92,10 @@ internal class ChipsViewModelTest {
         return sut.cobUiState.value
     }
 
-    /** The rule of the bolus wizard's warning: more than a quarter of the last hour. */
+    /** Personal build: the overview never says it, also when the bolus wizard would warn (more than a quarter of the last hour). */
     @Test
-    fun `cob says slow absorption when carbs absorbed slowly in more than a quarter of the last hour`() = runTest {
-        assertThat(cobStateFor(cob = 20.0, slowShare = 0.5).slowAbsorption).isTrue()
+    fun `cob does not say slow absorption when carbs absorbed slowly in more than a quarter of the last hour`() = runTest {
+        assertThat(cobStateFor(cob = 20.0, slowShare = 0.5).slowAbsorption).isFalse()
     }
 
     @Test
