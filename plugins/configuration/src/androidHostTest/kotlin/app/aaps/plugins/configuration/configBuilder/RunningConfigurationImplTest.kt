@@ -2,6 +2,7 @@ package app.aaps.plugins.configuration.configBuilder
 
 import app.aaps.core.data.model.Scene
 import app.aaps.core.data.model.SceneAction
+import app.aaps.core.data.plugin.PluginType
 import app.aaps.core.data.pump.defs.PumpDescription
 import app.aaps.core.data.pump.defs.PumpType
 import app.aaps.core.data.time.T
@@ -15,6 +16,7 @@ import app.aaps.core.interfaces.notifications.NotificationId
 import app.aaps.core.interfaces.notifications.NotificationManager
 import app.aaps.core.interfaces.nsclient.NSClientRepository
 import app.aaps.core.interfaces.plugin.ActivePlugin
+import app.aaps.core.interfaces.plugin.PluginBase
 import app.aaps.core.interfaces.pump.Pump
 import app.aaps.core.interfaces.pump.PumpSync
 import app.aaps.core.interfaces.pump.PumpWithConcentration
@@ -22,6 +24,7 @@ import app.aaps.core.interfaces.pump.VirtualPump
 import app.aaps.core.interfaces.scenes.ActiveSceneSnapshot
 import app.aaps.core.interfaces.scenes.ActiveSceneSync
 import app.aaps.core.interfaces.utils.DateUtil
+import app.aaps.core.interfaces.source.BgSource
 import app.aaps.core.keys.BooleanNonKey
 import app.aaps.core.keys.DoubleKey
 import app.aaps.core.keys.LongNonKey
@@ -74,6 +77,7 @@ internal class RunningConfigurationImplTest {
     @Mock private lateinit var constraintsChecker: ConstraintsChecker
     @Mock private lateinit var eatReminder: EatReminder
     @Mock private lateinit var dateUtil: DateUtil
+    @Mock private lateinit var bgSource: BgSource
 
     private val eatReminderState = MutableStateFlow<EatReminderState?>(null)
 
@@ -84,6 +88,7 @@ internal class RunningConfigurationImplTest {
         MockitoAnnotations.openMocks(this)
         whenever(config.AAPSCLIENT).thenReturn(true)
         whenever(eatReminder.state).thenReturn(eatReminderState)
+        whenever(activePlugin.activeBgSource).thenReturn(bgSource)
         sut = RunningConfigurationImpl(
             activePlugin, activeSceneSync,
             preferences, aapsLogger, config, pumpSync, notificationManager, nsClientRepository, constraintsChecker, eatReminder, dateUtil
@@ -433,5 +438,57 @@ internal class RunningConfigurationImplTest {
 
         assertEquals(JsonPrimitive(PumpType.GENERIC_AAPS.description), doc["pump"])
         assertEquals(JsonPrimitive(true), doc["isFakingTempsByExtendedBoluses"])
+    }
+
+    // ---- Whether a fingerstick goes to the sensor of the master ----
+
+    /**
+     * A client has no sensor of its own, so the master says it. It does not come from the pump, so it is in the doc
+     * also while the pump is not initialized.
+     */
+    @Test
+    fun theColdDocSaysWhetherAFingerstickGoesToTheSensor() {
+        pumpThatIsInitialized(false)
+
+        whenever(bgSource.calibratesInSensor()).thenReturn(true)
+        assertEquals(JsonPrimitive(true), sut.configuration()["calibratesInSensor"])
+
+        whenever(bgSource.calibratesInSensor()).thenReturn(false)
+        assertEquals(JsonPrimitive(false), sut.configuration()["calibratesInSensor"])
+    }
+
+    @Test
+    fun applyColdTakesTheAnswerOfTheMaster() {
+        sut.applyCold(NSRunningConfiguration(calibratesInSensor = true))
+        verify(preferences).put(eq(BooleanNonKey.SensorCalibrationOnMainPhone), eq(true))
+    }
+
+    /** An older master does not send it. A "true" kept from another master would show a button that does nothing. */
+    @Test
+    fun applyColdFromAnOlderMasterTurnsItOff() {
+        whenever(preferences.get(BooleanNonKey.SensorCalibrationOnMainPhone)).thenReturn(true)
+        sut.applyCold(NSRunningConfiguration())
+        verify(preferences).put(eq(BooleanNonKey.SensorCalibrationOnMainPhone), eq(false))
+    }
+
+    /** The cold doc comes often. The same answer again must not wake the observers of the key. */
+    @Test
+    fun applyColdWithTheSameAnswerWritesNothing() {
+        whenever(preferences.get(BooleanNonKey.SensorCalibrationOnMainPhone)).thenReturn(true)
+        sut.applyCold(NSRunningConfiguration(calibratesInSensor = true))
+        verify(preferences, never()).put(eq(BooleanNonKey.SensorCalibrationOnMainPhone), any())
+    }
+
+    /**
+     * The key of a BG source is not synced itself, but it changes what the cold doc says. So its change must send
+     * the doc again, also when that source is not the active one now.
+     */
+    @Test
+    fun aKeyOfABgSourceThatChangesTheAnswerSendsTheColdDocAgain() {
+        val source = mock<PluginBase>(extraInterfaces = arrayOf(BgSource::class))
+        whenever((source as BgSource).calibratesInSensorKeys()).thenReturn(listOf(BooleanNonKey.AllowHardwarePump))
+        whenever(activePlugin.getSpecificPluginsList(PluginType.BGSOURCE)).thenReturn(arrayListOf(source))
+
+        assertTrue(BooleanNonKey.AllowHardwarePump in sut.observableKeys())
     }
 }

@@ -14,9 +14,11 @@ import app.aaps.wear.comm.DataHandlerWear
 import app.aaps.wear.comm.DataLayerListenerServiceWear
 import app.aaps.wear.comm.ExceptionHandlerWear
 import app.aaps.wear.complications.circle.GlucoseCircleUpdater
+import app.aaps.wear.comm.ForegroundStart
 import app.aaps.wear.complications.cwf.CwfComplicationUpdater
 import app.aaps.wear.di.WearGraph
 import app.aaps.wear.events.EventWearPreferenceChange
+import app.aaps.wear.watchdirect.WatchDirect
 import app.aaps.wear.watchfaces.WatchFacePushHelper
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.MembersInjector
@@ -46,6 +48,7 @@ class WearApp : Application(), MetroMemberInjector {
     @Inject lateinit var watchFacePushHelper: WatchFacePushHelper
     @Inject lateinit var cwfComplicationUpdater: CwfComplicationUpdater
     @Inject lateinit var glucoseCircleUpdater: GlucoseCircleUpdater
+    @Inject lateinit var watchDirect: WatchDirect
 
     /**
      * Held in a field on purpose: `SharedPreferences` keeps its change listeners in a
@@ -75,7 +78,18 @@ class WearApp : Application(), MetroMemberInjector {
         cwfComplicationUpdater.start()
         // Keeps the pictures of the overview face up to date: the "min ago" in the BG circle and the insulin now line
         glucoseCircleUpdater.start()
+        // Direct-to-watch: listens for the phone turning it on, and picks a set-up sensor up again after a restart
+        watchDirect.start()
         PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(preferenceChangeListener)
-        startForegroundService(Intent(this, DataLayerListenerServiceWear::class.java))
+        ForegroundStart.startService(this, Intent(this, DataLayerListenerServiceWear::class.java), aapsLogger)
+    }
+
+    /**
+     * From the alarm of [ForegroundStart], after Android refused a start in the background. Not
+     * tried again from here when it is refused once more.
+     */
+    fun startForegroundServices() {
+        ForegroundStart.startService(this, Intent(this, DataLayerListenerServiceWear::class.java), aapsLogger, retryWhenRefused = false)
+        watchDirect.startServiceAgain()
     }
 }

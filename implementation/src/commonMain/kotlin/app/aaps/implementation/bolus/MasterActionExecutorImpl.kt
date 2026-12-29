@@ -597,7 +597,7 @@ class MasterActionExecutorImpl(
             return MasterActionExecutor.PrepareResult.Error(rh.gs(CoreUiStrings.no_profile_set))
         // A calibration is checked on the MASTER's sensor data (session, warm-up, BG changing too fast): that is the
         // BG the loop doses on. Refused here, before the user confirms; checked again when it is stored.
-        if (cal != null) masterRecordWriter.calibrationRefusal()?.let { return MasterActionExecutor.PrepareResult.Error(it) }
+        if (cal != null) masterRecordWriter.calibrationRefusal(cal)?.let { return MasterActionExecutor.PrepareResult.Error(it) }
         // A change of a food that the master does not have is refused: it would bring back a removed food.
         val foodPlan = if (foodSaves.isNotEmpty()) masterRecordWriter.planFoodSaves(foodSaves) else null
         foodPlan?.refusal?.let { return MasterActionExecutor.PrepareResult.Error(it) }
@@ -651,7 +651,8 @@ class MasterActionExecutorImpl(
             tes.flatMap { buildTherapyEventLine(it) } +
             teEdits.flatMap { buildTherapyEventEditLine(it) } +
             (removalPlan?.lines ?: emptyList()) +
-            listOfNotNull(rse?.let { masterRecordWriter.removeStartEventsLine() }, cal?.let { masterRecordWriter.calibrationLine(it) }) +
+            listOfNotNull(rse?.let { masterRecordWriter.removeStartEventsLine() }) +
+            (cal?.let { masterRecordWriter.calibrationLines(it) } ?: emptyList()) +
             (foodPlan?.lines ?: emptyList())
         return MasterActionExecutor.PrepareResult.Preview(insulin, carbs, bolusId, lines = lines, advisorApplies = false, advisorLines = emptyList())
     }

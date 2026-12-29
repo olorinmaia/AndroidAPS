@@ -778,8 +778,11 @@ data class CobLineStyles(
     val failoverDotsLine: LineCartesianLayer.Line
 )
 
-/** Size of a COB failover dot: as the COB graph had it for years, a little wider than the line it sits on. */
-private val COB_FAILOVER_DOT_SIZE = 6.dp
+/**
+ * Size of a COB failover dot. Personal build: 4 dp. The 6 dp of the release was too heavy on the thin line of
+ * today.
+ */
+private val COB_FAILOVER_DOT_SIZE = 4.dp
 
 /**
  * The COB line: an orange adaptive-step line in the second tier ([SECOND_TIER_ALPHA]) with the area fill of

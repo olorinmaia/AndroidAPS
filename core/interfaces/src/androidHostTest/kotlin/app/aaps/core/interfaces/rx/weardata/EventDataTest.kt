@@ -254,6 +254,14 @@ class EventDataTest {
             assertThat(EventData.deserializeByte(it.serializeByte())).isEqualTo(it)
             assertThat(EventData.deserialize(it.serialize())).isEqualTo(it)
         }
+        EventData.AlarmRinging(1, "AAPS", "Sensor age", canMute = false, alarmKey = 69, actions = listOf("Snooze 15m", "Snooze 30m", "Snooze 60m")).let {
+            assertThat(EventData.deserializeByte(it.serializeByte())).isEqualTo(it)
+            assertThat(EventData.deserialize(it.serialize())).isEqualTo(it)
+        }
+        EventData.AlarmAction(1, alarmKey = 69, index = 2).let {
+            assertThat(EventData.deserializeByte(it.serializeByte())).isEqualTo(it)
+            assertThat(EventData.deserialize(it.serialize())).isEqualTo(it)
+        }
         EventData.AlarmStopped(1).let {
             assertThat(EventData.deserializeByte(it.serializeByte())).isEqualTo(it)
             assertThat(EventData.deserialize(it.serialize())).isEqualTo(it)
@@ -387,5 +395,61 @@ class EventDataTest {
         val old = EventData.ActionWizardPreCheck(30, 100).serialize()
         assertThat(old).doesNotContain("carbsType")
         assertThat(EventData.deserialize(old)).isEqualTo(EventData.ActionWizardPreCheck(30, 100, CarbsType.BREAD))
+    }
+
+    @Test
+    fun cgmAlarmMessagesRoundTrip() {
+        listOf(
+            EventData.CgmAlarm(id = "urgent_low", title = "Urgent low", message = "52 mg/dL", vibrationSeconds = 10, urgent = true),
+            EventData.CgmAlarm(id = "high", title = "High", message = "", vibrationSeconds = 0, urgent = false),
+            EventData.CgmAlarmCancel("urgent_low"),
+            EventData.CgmAlarmAcknowledge("signal_loss")
+        ).forEach {
+            assertThat(EventData.deserializeByte(it.serializeByte())).isEqualTo(it)
+            assertThat(EventData.deserialize(it.serialize())).isEqualTo(it)
+        }
+    }
+
+    @Test
+    fun directToWatchMessagesSurviveBothWireFormats() {
+        listOf(
+            EventData.CgmWatchDirect(active = true, pairingCode = "1234", address = "AA:BB:CC:DD:EE:FF", serial = "SN1", sensorName = "DXCM12"),
+            EventData.CgmWatchDirect(active = false),
+            EventData.CgmWatchDirect(active = true, pairingCode = "1234", address = "AA:BB:CC:DD:EE:FF", sendReadings = true),
+            EventData.CgmWatchReadings("AA:BB:CC:DD:EE:FF", listOf(EventData.CgmWatchReading(5L, 120.0, -1.5), EventData.CgmWatchReading(6L, 118.0)), sentAt = 7L),
+            EventData.CgmWatchReadings("AA:BB:CC:DD:EE:FF", listOf(EventData.CgmWatchReading(5L, 120.0))),
+            EventData.CgmWatchStatus(EventData.CgmWatchState.CONNECTED, address = "AA:BB:CC:DD:EE:FF", latestReadingAt = 5L, batteryRestricted = true),
+            EventData.CgmWatchStatus(EventData.CgmWatchState.REFUSED, detail = "slot in use")
+        ).forEach {
+            assertThat(EventData.deserializeByte(it.serializeByte())).isEqualTo(it)
+            assertThat(EventData.deserialize(it.serialize())).isEqualTo(it)
+        }
+    }
+
+    @Test
+    fun cgmAlarmMessagesDoNotChangeTheEncodingOfOlderMessages() {
+        // The CGM alarm messages are appended at the end of EventData. An older message must still
+        // decode to itself, and must not decode to one of the new ones.
+        val old = EventData.AlarmStopped(5L)
+        assertThat(EventData.deserializeByte(old.serializeByte())).isEqualTo(old)
+        assertThat(EventData.deserialize(old.serialize())).isEqualTo(old)
+        assertThat(EventData.CgmAlarmCancel("x").serialize()).contains("CgmAlarmCancel")
+    }
+
+    @Test
+    fun directToWatchNeverPrintsThePairingCode() {
+        val message = EventData.CgmWatchDirect(active = true, pairingCode = "9876", address = "AA:BB")
+        assertThat(message.toString()).doesNotContain("9876")
+    }
+
+    @Test
+    fun aReadingFromTheSensorKeepsItsMarkAndAnOldReadingHasNone() {
+        val fromWatch = EventData.SingleBg(dataset = 0, timeStamp = 1L, sgv = 100.0, high = 180.0, low = 70.0, fromSensor = true)
+        assertThat((EventData.deserializeByte(fromWatch.serializeByte()) as EventData.SingleBg).fromSensor).isTrue()
+        assertThat((EventData.deserialize(fromWatch.serialize()) as EventData.SingleBg).fromSensor).isTrue()
+        // A phone without direct-to-watch sends no such field: the value is the phone's own.
+        val fromPhone = EventData.SingleBg(dataset = 0, timeStamp = 1L, sgv = 100.0, high = 180.0, low = 70.0)
+        assertThat(fromPhone.serialize()).doesNotContain("fromSensor")
+        assertThat((EventData.deserialize(fromPhone.serialize()) as EventData.SingleBg).fromSensor).isFalse()
     }
 }

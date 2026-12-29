@@ -718,11 +718,12 @@ fun rememberNowLine(minTimestamp: Long, nowTimestamp: Long, color: Color): NowLi
 
 /**
  * The second tier of the overview graphs, at a little more than half the strength of its colour: what
- * the loop calculates or guesses. On BG the basal, the SMBs and the profile switch, and every series line
- * on the graphs below BG (IOB, COB and the others). BG, boluses, carbs and meter values are the first
- * tier, at full colour. A line that runs the whole width at full colour has more ink than all the BG dots
- * together, and drew the eye away from BG. The COB failover dots are the exception: small and only where
- * absorption was guessed, they are in full colour so they stand out from the COB line they sit on.
+ * the loop calculates or guesses. On BG the basal and the profile switch, and every series line on the graphs
+ * below BG (IOB, COB and the others). BG, boluses, SMBs (personal build: the release has them in the second
+ * tier), carbs and meter values are the first tier, at full colour. A line that runs the whole width at full
+ * colour has more ink than all the BG dots together, and drew the eye away from BG. The COB failover dots are
+ * the exception: small and only where absorption was guessed, they are in full colour so they stand out from
+ * the COB line they sit on.
  */
 internal const val SECOND_TIER_ALPHA = 0.6f
 
