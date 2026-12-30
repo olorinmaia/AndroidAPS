@@ -1,6 +1,7 @@
 package app.aaps.ui.compose.overview.chips
 
 import app.aaps.core.data.iob.CobInfo
+import app.aaps.core.interfaces.aps.APSResult
 import app.aaps.core.interfaces.aps.AutosensDataStore
 import app.aaps.core.interfaces.aps.Loop
 import app.aaps.core.interfaces.configuration.Config
@@ -14,6 +15,8 @@ import app.aaps.core.interfaces.overview.graph.OverviewDataCache
 import app.aaps.core.interfaces.resources.ResourceHelper
 import app.aaps.core.interfaces.rx.bus.RxBus
 import app.aaps.core.interfaces.utils.DateUtil
+import app.aaps.core.keys.BooleanKey
+import app.aaps.core.keys.interfaces.Preferences
 import app.aaps.core.keys.interfaces.TextRef
 import app.aaps.ui.compose.overview.OverviewStates
 import com.google.common.truth.Truth.assertThat
@@ -34,6 +37,7 @@ import org.mockito.Mock
 import org.mockito.MockitoAnnotations
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyVararg
+import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -50,6 +54,7 @@ internal class ChipsViewModelTest {
     @Mock private lateinit var dateUtil: DateUtil
     @Mock private lateinit var insulinNowProvider: InsulinNowProvider
     @Mock private lateinit var ads: AutosensDataStore
+    @Mock private lateinit var preferences: Preferences
 
     private lateinit var sut: ChipsViewModel
 
@@ -62,7 +67,7 @@ internal class ChipsViewModelTest {
         whenever(cache.iobGraphFlow).thenReturn(MutableStateFlow(IobGraphData(emptyList(), emptyList())))
         whenever(cache.cobGraphFlow).thenReturn(MutableStateFlow(CobGraphData(emptyList(), emptyList())))
         whenever(cache.predictionsFlow).thenReturn(MutableStateFlow(emptyList()))
-        sut = ChipsViewModel(cache, OverviewStates(persistenceLayer, rh, dateUtil, loop, config, iobCobCalculator, sensitivityOverview, insulinNowProvider), iobCobCalculator, rh, rxBus)
+        sut = ChipsViewModel(cache, OverviewStates(persistenceLayer, rh, dateUtil, loop, config, iobCobCalculator, sensitivityOverview, insulinNowProvider, preferences), iobCobCalculator, rh, rxBus)
     }
 
     @AfterEach
@@ -101,6 +106,27 @@ internal class ChipsViewModelTest {
     @Test
     fun `cob does not say slow absorption at a quarter of the last hour`() = runTest {
         assertThat(cobStateFor(cob = 20.0, slowShare = 0.25).slowAbsorption).isFalse()
+    }
+
+    /** The COB value as the overview gets it after a loop run that asked for [carbs] g, with the carbs required alert on or off. */
+    private fun TestScope.cobStateWithRequest(carbs: Int, alertOn: Boolean): CobUiState {
+        val result: APSResult = mock()
+        whenever(result.carbsReq).thenReturn(carbs)
+        whenever(loop.lastRun).thenReturn(Loop.LastRun().also { it.constraintsProcessed = result })
+        whenever(config.APS).thenReturn(true)
+        whenever(preferences.get(BooleanKey.AlertCarbsRequired)).thenReturn(alertOn)
+        return cobStateFor(cob = 20.0, slowShare = 0.0)
+    }
+
+    @Test
+    fun `cob has the carbs the loop asks for while the carbs required alert is on`() = runTest {
+        assertThat(cobStateWithRequest(carbs = 25, alertOn = true).carbsReq).isEqualTo(25)
+    }
+
+    /** Personal build: with the alert off the overview does not show the request. */
+    @Test
+    fun `cob has no carbs request while the carbs required alert is off`() = runTest {
+        assertThat(cobStateWithRequest(carbs = 25, alertOn = false).carbsReq).isEqualTo(0)
     }
 
     /** At 0 g there is nothing that could be too high. */

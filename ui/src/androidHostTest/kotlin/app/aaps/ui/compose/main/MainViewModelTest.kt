@@ -182,7 +182,7 @@ internal class MainViewModelTest {
         batchExecutor, uel, loop, protectionCheck, sceneActions, sceneChainTargetResolver,
         sceneStore, activeSceneManager, rxBus, nsClient, visibilityContext,
         CoroutineScope(UnconfinedTestDispatcher()), eatReminder, clientControlDispatcher,
-        OverviewStates(persistenceLayer, rh, dateUtil, loop, config, iobCobCalculator, sensitivityOverview, insulinNowProvider), smbSwitch,
+        OverviewStates(persistenceLayer, rh, dateUtil, loop, config, iobCobCalculator, sensitivityOverview, insulinNowProvider, preferences), smbSwitch,
         insulinNowProvider
     )
 

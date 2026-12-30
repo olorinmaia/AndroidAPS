@@ -194,7 +194,7 @@ internal class OverviewViewModelFixture(private val screen: AapsScreenFixture) {
     }
 
     val overviewStates: OverviewStates by lazy {
-        OverviewStates(persistenceLayer, rh, screen.dateUtil, loop, screen.config, iobCobCalculator, sensitivityOverview, insulinNowProvider)
+        OverviewStates(persistenceLayer, rh, screen.dateUtil, loop, screen.config, iobCobCalculator, sensitivityOverview, insulinNowProvider, screen.preferences)
     }
 
     val chipsViewModel: ChipsViewModel by lazy {

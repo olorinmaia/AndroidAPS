@@ -20,6 +20,8 @@ import app.aaps.core.interfaces.overview.graph.TempTargetDisplayData
 import app.aaps.core.interfaces.overview.graph.TempTargetState
 import app.aaps.core.interfaces.resources.TextResolver
 import app.aaps.core.interfaces.utils.DateUtil
+import app.aaps.core.keys.BooleanKey
+import app.aaps.core.keys.interfaces.Preferences
 import app.aaps.core.objects.extensions.round
 import app.aaps.core.ui.CoreUiStrings
 import app.aaps.ui.compose.main.TempTargetChipState
@@ -46,7 +48,8 @@ class OverviewStates(
     private val config: Config,
     private val iobCobCalculator: IobCobCalculator,
     private val sensitivityOverview: SensitivityOverview,
-    private val insulinNowProvider: InsulinNowProvider
+    private val insulinNowProvider: InsulinNowProvider,
+    private val preferences: Preferences
 ) {
 
     /**
@@ -162,10 +165,13 @@ class OverviewStates(
         var carbsReq = 0
 
         // Carbs the last loop run asked for, until carbs are eaten after that run: then the request is
-        // old, and the next run says whether more are needed
+        // old, and the next run says whether more are needed.
+        // Personal build: only while the carbs required alert is on. With the alert off the user does not want
+        // the request on the overview or on the AAPS widget.
         val constraintsProcessed = loop.lastRun?.constraintsProcessed
         val lastRun = loop.lastRun
-        if (config.APS && constraintsProcessed != null && lastRun != null && constraintsProcessed.carbsReq > 0) {
+        val showRequest = config.APS && preferences.get(BooleanKey.AlertCarbsRequired)
+        if (showRequest && constraintsProcessed != null && lastRun != null && constraintsProcessed.carbsReq > 0) {
             val lastCarbsTime = persistenceLayer.getNewestCarbs()?.timestamp ?: 0L
             if (lastCarbsTime < lastRun.lastAPSRun) carbsReq = constraintsProcessed.carbsReq
         }
