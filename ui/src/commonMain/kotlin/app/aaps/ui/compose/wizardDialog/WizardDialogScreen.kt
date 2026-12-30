@@ -801,7 +801,7 @@ internal fun WizardDialogContent(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     // Always on its own line under the value, so the row is two lines, never three.
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.onItsOwnLine()
                                 )
                             }
                         }
@@ -961,6 +961,19 @@ private class WizardInputScrollAnchor(private val scrollState: ScrollState) {
     }
 
     private data class Anchor(val input: WizardInput, val scrollOffset: Int, val calculationHeight: Int, val inputHeight: Int)
+}
+
+/**
+ * Personal build. The text takes the whole line, so a flow row puts it on a line of its own. It adds no width
+ * to the one-line width of that row. `ExpandableRowHeader` puts the plus and minus buttons beside the texts only
+ * when that one-line width fits there. A text that is always on the second line must not count in it: with
+ * `fillMaxWidth()` it counted, and the buttons went under the texts.
+ */
+private fun Modifier.onItsOwnLine(): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    // A parent that asks for the one-line width gives no width limit.
+    val width = if (constraints.hasBoundedWidth) constraints.maxWidth else 0
+    layout(width, placeable.height) { placeable.placeRelative(0, 0) }
 }
 
 /** Colours the place where [part] is in [text]. Does nothing when it is not there. */

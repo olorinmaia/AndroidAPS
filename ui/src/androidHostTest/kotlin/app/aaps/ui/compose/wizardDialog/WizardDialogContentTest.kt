@@ -166,6 +166,29 @@ class WizardDialogContentTest {
         compose.onNodeWithText(newIob).assertDoesNotExist()
     }
 
+    /**
+     * At the width of a usual phone the plus and minus buttons stay beside the texts of the Correction row, also
+     * with the New IOB line. The row puts them beside the texts only when all texts fit there on one line, and
+     * the New IOB line is never on that line. With that line counted the buttons went under the texts.
+     */
+    @Test
+    @Config(qualifiers = "w900dp-h1800dp")
+    fun correctionButtonsStayBesideTheTextsWithTheNewIobLine() {
+        setWizard(uiState = { loaded().copy(hasResult = true, totalIOB = -1.0, totalInsulin = 0.72) }, window = { PHONE_WIDTH to 1f })
+        val ctx: Context = RuntimeEnvironment.getApplication()
+        val label = compose.onNodeWithText(ctx.getString(CoreUiR.string.label_with_colon, ctx.getString(CoreUiR.string.wizard_correction)))
+            .fetchSemanticsNode().boundsInRoot
+        val line = compose.onNodeWithText(newIob).fetchSemanticsNode().boundsInRoot
+        val plus = compose.onNodeWithContentDescription(stepDescription(CoreUiR.string.wizard_correction, true, "0.10", "U"))
+            .fetchSemanticsNode().boundsInRoot
+        // The New IOB line is on its own line, at the start of the row.
+        assertThat(line.top).isAtLeast(label.bottom)
+        assertThat(line.left).isWithin(1f).of(label.left)
+        // Beside the texts: the button starts above the bottom of the last text line, and right of the texts.
+        assertThat(plus.top).isLessThan(line.bottom)
+        assertThat(plus.left).isAtLeast(line.right)
+    }
+
     /** A tap on the profile row opens the list straight away, and one tap on a name picks it. Before, the list needed a tap more. */
     @Test
     fun profileRowOpensTheListAndOneTapPicksAProfile() {
@@ -412,6 +435,9 @@ class WizardDialogContentTest {
         /** Taller than the calculator at any width and font here, so the whole of it is laid out */
         val WINDOW_HEIGHT = 1700.dp
         const val UNITS = "mg/dl"
+
+        /** Width in dp of a usual phone, for example a Galaxy Z Flip5 */
+        const val PHONE_WIDTH = 360
         const val DAY = "Day"
         const val NIGHT = "Night"
     }
