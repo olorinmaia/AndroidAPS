@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -269,12 +270,14 @@ fun BgGraphCompose(
     val targetLineColor = MaterialTheme.colorScheme.onSurfaceVariant
     val activityColor = AapsTheme.elementColors.activity
     val insulinColor = AapsTheme.elementColors.insulin
-    // Basal and SMBs are insulin too: the same colour as a bolus. The basal is weaker: its line runs the
-    // whole width of the graph, so at full colour it would compete with the curve and the bolus.
+    // Basal and SMBs are insulin too: the same colour as a bolus. Both are weaker: the basal line runs the
+    // whole width of the graph, and the SMBs come every few minutes, so at full colour they would compete
+    // with the curve and the bolus. Together they read as one quiet strip of what the loop did.
     val basalColor = insulinColor.copy(alpha = SECOND_TIER_ALPHA)
-    // Personal: the SMBs at full colour. At the basal tone they were see-through, the basal line showed
-    // through them, and they were hard to tell from the basal they stand on.
-    val smbColor = insulinColor
+    // Mixed with the background into a solid colour. With a see-through colour the part where two SMB
+    // triangles overlap had a stronger tone, and it looked like one more SMB between them when the
+    // graph was zoomed out.
+    val smbColor = insulinColor.copy(alpha = SMB_ALPHA).compositeOver(MaterialTheme.colorScheme.background)
     val carbsColor = AapsTheme.elementColors.carbs
     val bgCheckColor = AapsTheme.elementColors.bgCheck
 
@@ -496,8 +499,8 @@ fun BgGraphCompose(
 
     val treatmentLines = remember(insulinColor, smbColor, carbsColor, bgCheckColor, bgCheckPainter) {
         buildList {
-            // SMBs stand on the bottom edge, as they stood on the zero line of the IOB graph, at full
-            // colour so they stand out from the basal behind them
+            // SMBs stand on the bottom edge, as they stood on the zero line of the IOB graph, a little
+            // stronger than the basal behind them, see SMB_ALPHA
             for (tier in MarkerTier.entries) {
                 add(
                     LineCartesianLayer.Line(
