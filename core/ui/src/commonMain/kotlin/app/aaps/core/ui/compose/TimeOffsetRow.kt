@@ -1,5 +1,6 @@
 package app.aaps.core.ui.compose
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,8 +8,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,7 +22,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.aaps.core.keys.interfaces.TextRef
 import app.aaps.core.ui.CoreUiStrings
@@ -40,8 +50,9 @@ import app.aaps.core.ui.CoreUiStrings
  * @param resolvedTimeText Formatted time string (e.g., "17:55") when offset != 0
  * @param offsetRange Allowed range for the offset
  * @param offsetStep Step for the +/- buttons
- * @param showExpandButton false hides the chevron. The alarm switch then sits under the value while
- *   the offset is positive, because the open part is out of reach. Personal build.
+ * @param showExpandButton false hides the chevron. The alarm is then a bell beside the value while
+ *   the offset is positive, because the open part is out of reach. A tap on the bell turns the alarm
+ *   on or off. The row stays one line, so its plus and minus buttons do not move. Personal build.
  * @param dateTimeContent Optional composable for date/time pickers
  * @param modifier Modifier for the root column
  */
@@ -111,26 +122,27 @@ fun TimeOffsetRow(
                     modifier = Modifier.size(16.dp)
                 )
             }
-            // Personal build: with no chevron the open part is out of reach, so the alarm switch
-            // sits under the value instead, only while it can do anything (a positive offset).
+            // Personal build: with no chevron the open part is out of reach, so the alarm is a bell beside the
+            // value that the user taps, only while it can do anything (a positive offset). It was a switch with
+            // its label on a line of its own. Then the row grew at the first tap on plus, the plus and minus
+            // buttons went down, and the next tap hit the switch.
             if (!showExpandButton && onAlarmChange != null && offsetMinutes > 0) {
-                LabeledSwitch(
-                    label = stringResource(CoreUiStrings.wizard_set_alarm),
-                    checked = alarmChecked,
-                    onCheckedChange = onAlarmChange,
-                    labelStyle = MaterialTheme.typography.bodyMedium,
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Outlined.Notifications,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .size(20.dp)
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                val alarmLabel = stringResource(CoreUiStrings.wizard_set_alarm)
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .mayGoToTheNextLine()
+                        .size(AlarmBellSize)
+                        .clip(CircleShape)
+                        .toggleable(value = alarmChecked, role = Role.Switch, onValueChange = onAlarmChange)
+                        .semantics { contentDescription = alarmLabel }
+                ) {
+                    Icon(
+                        imageVector = if (alarmChecked) Icons.Filled.Notifications else Icons.Outlined.NotificationsOff,
+                        contentDescription = null,
+                        tint = if (alarmChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         },
         // No local state here either - all changes go straight to the parent.
@@ -167,6 +179,9 @@ fun TimeOffsetRow(
         }
     )
 }
+
+/** Personal build. Tap area of the alarm bell: as high as the plus and minus buttons, so the row keeps its height. */
+private val AlarmBellSize = 40.dp
 
 @Composable
 private fun formatOffset(minutes: Int): String {

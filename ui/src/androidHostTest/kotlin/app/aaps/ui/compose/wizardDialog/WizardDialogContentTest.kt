@@ -19,6 +19,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -187,6 +189,49 @@ class WizardDialogContentTest {
         // Beside the texts: the button starts above the bottom of the last text line, and right of the texts.
         assertThat(plus.top).isLessThan(line.bottom)
         assertThat(plus.left).isAtLeast(line.right)
+    }
+
+    /**
+     * Carb time is one line at "Now" and with a later time. So its plus and minus buttons do not move at a tap,
+     * and the next tap does not hit the alarm control. The alarm is a bell beside the value, not a switch under it.
+     */
+    @Test
+    @Config(qualifiers = "w900dp-h1800dp")
+    fun carbTimeButtonsStayInPlaceWhenTheAlarmBellShows() {
+        var state by mutableStateOf(loaded().copy(alarmChecked = true))
+        setWizard(uiState = { state }, onCarbTimeChange = { state = state.copy(carbTime = it.toInt()) }, window = { PHONE_WIDTH to 1f })
+        val ctx: Context = RuntimeEnvironment.getApplication()
+        val minutes = ctx.getString(CoreUiR.string.units_min)
+        val plus = compose.onNodeWithContentDescription(stepDescription(CoreUiR.string.wizard_carb_time, true, "5", minutes))
+        val minus = compose.onNodeWithContentDescription(stepDescription(CoreUiR.string.wizard_carb_time, false, "5", minutes))
+        val bell = compose.onNodeWithContentDescription(ctx.getString(CoreUiR.string.wizard_set_alarm))
+        val plusBefore = plus.fetchSemanticsNode().boundsInRoot
+        val minusBefore = minus.fetchSemanticsNode().boundsInRoot
+        bell.assertDoesNotExist()
+
+        compose.onRoot().performTouchInput { click(plusBefore.center) }
+        assertThat(state.carbTime).isEqualTo(5)
+        val bellPlace = bell.assertIsOn().fetchSemanticsNode().boundsInRoot
+        val plusAfter = plus.fetchSemanticsNode().boundsInRoot
+        val minusAfter = minus.fetchSemanticsNode().boundsInRoot
+        assertThat(plusAfter.top).isWithin(1f).of(plusBefore.top)
+        assertThat(plusAfter.left).isWithin(1f).of(plusBefore.left)
+        assertThat(minusAfter.top).isWithin(1f).of(minusBefore.top)
+        // Beside the value: at the height of the buttons, and left of them.
+        assertThat(bellPlace.center.y).isWithin(1f).of(minusAfter.center.y)
+        assertThat(bellPlace.right).isAtMost(minusAfter.left)
+    }
+
+    /** With no chevron on the row, the bell is the only place to turn the alarm of carb time off. */
+    @Test
+    fun aTapOnTheCarbTimeBellTurnsTheAlarmOff() {
+        var state by mutableStateOf(loaded().copy(carbTime = 5, alarmChecked = true))
+        setWizard(uiState = { state }, onAlarmToggle = { state = state.copy(alarmChecked = it) })
+        val ctx: Context = RuntimeEnvironment.getApplication()
+        val bell = compose.onNodeWithContentDescription(ctx.getString(CoreUiR.string.wizard_set_alarm))
+        bell.performScrollTo().assertIsOn().performClick()
+        assertThat(state.alarmChecked).isFalse()
+        bell.assertIsOff()
     }
 
     /** A tap on the profile row opens the list straight away, and one tap on a name picks it. Before, the list needed a tap more. */
@@ -378,14 +423,16 @@ class WizardDialogContentTest {
         onProfileSelect: (Int) -> Unit = {},
         onPercentageChange: (Double) -> Unit = {},
         onDirectCorrectionChange: (Double) -> Unit = {},
+        onCarbTimeChange: (Double) -> Unit = {},
+        onAlarmToggle: (Boolean) -> Unit = {},
         window: (() -> Pair<Int, Float>)? = null
     ) {
         compose.setContent {
             val size = window?.invoke()
-            if (size == null) wizard(uiState, onNavigateBack, onProfileSelect, onPercentageChange, onDirectCorrectionChange)
+            if (size == null) wizard(uiState, onNavigateBack, onProfileSelect, onPercentageChange, onDirectCorrectionChange, onCarbTimeChange, onAlarmToggle)
             else CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, size.second)) {
                 Box(Modifier.requiredSize(size.first.dp, WINDOW_HEIGHT)) {
-                    wizard(uiState, onNavigateBack, onProfileSelect, onPercentageChange, onDirectCorrectionChange)
+                    wizard(uiState, onNavigateBack, onProfileSelect, onPercentageChange, onDirectCorrectionChange, onCarbTimeChange, onAlarmToggle)
                 }
             }
         }
@@ -397,7 +444,9 @@ class WizardDialogContentTest {
         onNavigateBack: () -> Unit,
         onProfileSelect: (Int) -> Unit,
         onPercentageChange: (Double) -> Unit,
-        onDirectCorrectionChange: (Double) -> Unit
+        onDirectCorrectionChange: (Double) -> Unit,
+        onCarbTimeChange: (Double) -> Unit,
+        onAlarmToggle: (Boolean) -> Unit
     ) {
         MaterialTheme {
             val state = uiState()
@@ -412,7 +461,7 @@ class WizardDialogContentTest {
                     onCarbsTypeChange = {},
                     onPercentageChange = onPercentageChange,
                     onDirectCorrectionChange = onDirectCorrectionChange,
-                    onCarbTimeChange = {},
+                    onCarbTimeChange = onCarbTimeChange,
                     onNotesChange = {},
                     onProfileSelect = onProfileSelect,
                     onBgToggle = {},
@@ -420,7 +469,7 @@ class WizardDialogContentTest {
                     onTrendToggle = {},
                     onIOBToggle = {},
                     onCOBToggle = {},
-                    onAlarmToggle = {},
+                    onAlarmToggle = onAlarmToggle,
                     onCalculationExpandToggle = {},
                     onNavigateBack = onNavigateBack,
                     onConfirmClick = {},
