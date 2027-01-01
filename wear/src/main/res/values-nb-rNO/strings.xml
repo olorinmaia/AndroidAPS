@@ -104,6 +104,8 @@
     <string name="scene_change_time_left">%1$s\ngjenstår</string>
     <string name="scene_change_ends">Slutter</string>
     <string name="scene_change_nothing">Ingen endring</string>
+    <string name="profile_picker_active">Aktiv</string>
+    <string name="profile_picker_returns_to">Returnerer til %1$s</string>
     <string name="action_tempt_confirmation">Midlertidig mål forespurt</string>
     <string name="action_quick_wizard_confirmation">Hurtigknapp forespurt</string>
     <string name="action_user_action_confirmation">Brukerhandling forespurt</string>
